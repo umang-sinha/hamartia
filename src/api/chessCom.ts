@@ -49,6 +49,20 @@ export async function fetchGames(archiveUrl: string, signal?: AbortSignal): Prom
     .reverse()
 }
 
+/** A player's latest games, newest first. Months are read one at a time, as Chess.com asks. */
+export async function fetchRecentGames(
+  username: string,
+  count: number,
+  signal?: AbortSignal,
+): Promise<OnlineGame[]> {
+  const games: OnlineGame[] = []
+  for (const url of await fetchArchives(username, signal)) {
+    games.push(...(await fetchGames(url, signal)))
+    if (games.length >= count) break
+  }
+  return games.slice(0, count)
+}
+
 /** `.../games/2024/01` becomes `January 2024`. */
 export function archiveLabel(archiveUrl: string): string {
   const [year, month] = archiveUrl.split('/').slice(-2).map(Number)

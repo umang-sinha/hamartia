@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { archiveLabel } from '../api/chessCom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { archiveLabel, fetchRecentGames } from '../api/chessCom'
 import { numberLine, parseGame, pvToSan } from './game'
 import { describePieces, getMaterial } from './material'
 import { formatTimeControl } from './timeControl'
@@ -77,5 +77,34 @@ describe('clock times', () => {
   it('leaves out what the PGN does not say', () => {
     expect(read('1. e4 {nice} 1... e5 {[%clk 0:01:00]}', '?')).toEqual([null, null, 60])
     expect(read('1. e4', '1/86400')).toEqual([null, null])
+  })
+})
+
+describe('fetchRecentGames', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const player = { username: 'ann', rating: 1500, result: 'agreed' }
+  const month = (...ids: number[]) =>
+    ids.map((id) => ({ url: `${id}`, rules: 'chess', pgn: '1. e4 *', white: player, black: player }))
+  const serve = (months: Record<string, unknown[]>) => {
+    const fetch = vi.fn(async (url: string) =>
+      Response.json(
+        url.endsWith('/archives') ? { archives: Object.keys(months).reverse() } : { games: months[url] },
+      ),
+    )
+    vi.stubGlobal('fetch', fetch)
+    return fetch
+  }
+
+  it('goes back month by month until it has enough', async () => {
+    const fetch = serve({ dec: month(4, 5), nov: month(2, 3), oct: month(1) })
+    const games = await fetchRecentGames('ann', 3)
+    expect(games.map((g) => g.url)).toEqual(['5', '4', '3'])
+    expect(fetch).not.toHaveBeenCalledWith('oct', expect.anything())
+  })
+
+  it('returns what there is when a player has few games', async () => {
+    serve({ dec: month(1) })
+    expect(await fetchRecentGames('ann', 20)).toHaveLength(1)
   })
 })
