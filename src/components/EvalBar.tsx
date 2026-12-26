@@ -25,7 +25,7 @@ export function EvalBar({ score, orientation }: Props) {
         style={{ transform: `scaleY(${white / 100})` }}
       />
       <span
-        className={`absolute inset-x-0 text-center text-[10px] font-bold tabular-nums ${atBottom ? 'bottom-1' : 'top-1'} ${whiteWinning ? 'text-[#312e2b]' : 'text-white'}`}
+        className={`absolute inset-x-0 text-center text-[9px] font-bold tracking-tight tabular-nums sm:text-[10px] ${atBottom ? 'bottom-1' : 'top-1'} ${whiteWinning ? 'text-[#312e2b]' : 'text-white'}`}
       >
         {label}
       </span>

@@ -8,6 +8,8 @@ import { SquareBadge } from './SquareBadge'
 
 const HIGHLIGHT: CSSProperties = { backgroundColor: 'rgba(255, 255, 51, 0.45)' }
 const ARROW_COLOR = '#81b64c'
+// On a phone the usual size would run into the pieces.
+const NOTATION: CSSProperties = { fontSize: 'clamp(9px, 2.4vw, 13px)' }
 
 interface Props {
   fen: string
@@ -37,6 +39,8 @@ export function ReviewBoard(props: Props) {
           darkSquareStyle: { backgroundColor: '#779556' },
           lightSquareNotationStyle: { color: '#779556', fontWeight: 600 },
           darkSquareNotationStyle: { color: '#ebecd0', fontWeight: 600 },
+          alphaNotationStyle: { ...NOTATION, right: 2 },
+          numericNotationStyle: NOTATION,
           squareStyles: lastMove ? { [lastMove.from]: HIGHLIGHT, [lastMove.to]: HIGHLIGHT } : {},
           animationDurationInMs: 180,
           arrows: bestMove
