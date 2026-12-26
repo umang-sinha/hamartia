@@ -6,8 +6,8 @@ import { ClassificationIcon } from './ClassificationIcon'
 import { LossBadge } from './LossBadge'
 import { SquareBadge } from './SquareBadge'
 
-const HIGHLIGHT: CSSProperties = { backgroundColor: 'rgba(255, 255, 51, 0.45)' }
-const ARROW_COLOR = '#81b64c'
+const HIGHLIGHT: CSSProperties = { backgroundColor: 'rgba(255, 190, 60, 0.6)' }
+const ARROW_COLOR = '#2fa58a'
 // On a phone the usual size would run into the pieces.
 const NOTATION: CSSProperties = { fontSize: 'clamp(9px, 2.4vw, 13px)' }
 
@@ -35,10 +35,10 @@ export function ReviewBoard(props: Props) {
           position: fen,
           boardOrientation: orientation,
           boardStyle: { borderRadius: 4, overflow: 'hidden' },
-          lightSquareStyle: { backgroundColor: '#ebecd0' },
-          darkSquareStyle: { backgroundColor: '#779556' },
-          lightSquareNotationStyle: { color: '#779556', fontWeight: 600 },
-          darkSquareNotationStyle: { color: '#ebecd0', fontWeight: 600 },
+          lightSquareStyle: { backgroundColor: '#e6e9ee' },
+          darkSquareStyle: { backgroundColor: '#6f87a6' },
+          lightSquareNotationStyle: { color: '#6f87a6', fontWeight: 600 },
+          darkSquareNotationStyle: { color: '#e6e9ee', fontWeight: 600 },
           alphaNotationStyle: { ...NOTATION, right: 2 },
           numericNotationStyle: NOTATION,
           squareStyles: lastMove ? { [lastMove.from]: HIGHLIGHT, [lastMove.to]: HIGHLIGHT } : {},
