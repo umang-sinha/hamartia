@@ -94,8 +94,11 @@ function readClock(comment = ''): number | null {
   return clock && Number(clock[1]) * 3600 + Number(clock[2]) * 60 + Number(clock[3])
 }
 
+/** How many moves of an engine line are shown. */
+export const MAX_LINE = 8
+
 /** Converts engine moves (UCI) to SAN, stopping at the first one that does not apply. */
-export function pvToSan(fen: string, pv: string[], limit = 8): string[] {
+export function pvToSan(fen: string, pv: string[], limit = MAX_LINE): string[] {
   const chess = new Chess(fen)
   const line: string[] = []
   for (const uci of pv.slice(0, limit)) {
