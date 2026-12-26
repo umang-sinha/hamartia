@@ -43,7 +43,7 @@ export function MoveList({ moves, reviewed, ply, result, onSelect }: Props) {
         ref={isActive ? active : undefined}
         aria-current={isActive ? 'step' : undefined}
         onClick={() => onSelect(index + 1)}
-        className={`flex items-center gap-1.5 rounded px-1.5 py-1 text-left font-semibold transition-colors ${isActive ? 'bg-[#55524e]' : 'hover:bg-[#3c3a37]'}`}
+        className={`flex items-center gap-1.5 rounded px-1.5 py-1 text-left font-semibold -outline-offset-2 transition-colors ${isActive ? 'bg-[#55524e]' : 'hover:bg-[#3c3a37]'}`}
       >
         <span className="flex w-4 shrink-0">
           {review && <ClassificationIcon classification={review.classification} size="1rem" />}

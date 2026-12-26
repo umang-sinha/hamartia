@@ -27,7 +27,7 @@ export function GameList({ games, username, loading, onSelect, onLoadOlder }: Pr
         <li key={game.url}>
           <button
             onClick={() => onSelect(game)}
-            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[#3c3a37]"
+            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left -outline-offset-2 transition-colors hover:bg-[#3c3a37]"
           >
             <Outcome game={game} username={username} />
             <span className="min-w-0 flex-1 text-sm">
