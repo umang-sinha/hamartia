@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import type { Game } from './game'
 
 const END_REASONS = [
   'checkmate',
@@ -57,4 +58,17 @@ function drawOnBoard(chess: Chess): EndReason | null {
   if (chess.isThreefoldRepetition()) return 'repetition'
   if (chess.isDrawByFiftyMoves()) return '50-move rule'
   return null
+}
+
+/** "Ann won by resignation", "Draw by agreement", or null for an unfinished game. */
+export function describeEnding({ result, endReason, white, black }: Game): string | null {
+  const outcomes: Record<string, string | undefined> = {
+    '1-0': `${white.name} won`,
+    '0-1': `${black.name} won`,
+    '1/2-1/2': 'Draw',
+  }
+  const outcome = outcomes[result]
+  if (!outcome) return null
+  if (!endReason) return outcome
+  return `${outcome} ${endReason === 'timeout' ? 'on time' : `by ${endReason}`}`
 }
