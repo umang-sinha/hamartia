@@ -102,7 +102,7 @@ function Progress({ done, total, onCancel }: { done: number; total: number; onCa
     <div className="space-y-2.5 rounded-lg bg-app p-3" data-testid="progress">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold tabular-nums">
-          Analyzing move {current} / {total}...
+          Analyzing move {current} / {total}…
         </span>
         <button className="btn-secondary !py-1 text-sm" onClick={onCancel}>
           Cancel

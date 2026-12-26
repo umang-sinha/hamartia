@@ -106,7 +106,7 @@ function Progress({ progress, onCancel }: { progress: number; onCancel: () => vo
     <div className="space-y-2.5 rounded-lg bg-app p-3">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold tabular-nums">
-          {percent === 0 ? 'Loading games...' : `Analyzing games... ${percent}%`}
+          {percent === 0 ? 'Loading games…' : `Analyzing games… ${percent}%`}
         </span>
         <button className="btn-secondary !py-1 text-sm" onClick={onCancel}>
           Cancel
