@@ -5,6 +5,7 @@ import { Toast } from './components/Toast'
 import { useGameReview } from './hooks/useGameReview'
 import { goBack, navigate, replaceAddress, useRoute } from './hooks/useRoute'
 import { parseGame, PgnError } from './lib/game'
+import { recallPlayer } from './lib/lastPlayer'
 import { loadDepth, saveDepth } from './lib/savedReviews'
 import { decodeGame, encodeGame } from './lib/share'
 
@@ -87,7 +88,7 @@ export default function App() {
             void analyze(id, game, depth)
           }}
           onCancel={cancel}
-          onBack={() => goBack({ view: 'start' })}
+          onBack={() => goBack(recallPlayer() ?? { view: 'start' })}
           onMoved={replaceAddress}
           onError={setToast}
         />

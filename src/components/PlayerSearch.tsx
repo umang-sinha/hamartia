@@ -5,6 +5,7 @@ import { sideOf, type OnlineGame } from '../api/onlineGame'
 import { BATCH, usePatterns } from '../hooks/usePatterns'
 import { usePlayerGames } from '../hooks/usePlayerGames'
 import { goBack, navigate } from '../hooks/useRoute'
+import { rememberPlayer } from '../lib/lastPlayer'
 import type { Route, Site } from '../lib/route'
 import { GameList } from './GameList'
 import { InlineError } from './InlineError'
@@ -63,6 +64,7 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault()
     search(input, (name) => {
+      rememberPlayer(site, name)
       if (name !== wanted || route?.patterns) navigate(page(name))
     })
   }
