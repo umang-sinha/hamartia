@@ -1,0 +1,24 @@
+name: Test
+
+on:
+  pull_request:
+  # Also runs before every deployment.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # Builds the site, then tries it in the Chrome that GitHub's machines come with.
+      - run: npm run test:e2e

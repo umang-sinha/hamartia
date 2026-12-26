@@ -11,6 +11,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -22,14 +27,13 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write
