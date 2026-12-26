@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EndReason } from '../lib/ending'
 import type { Game, GameMove } from '../lib/game'
 import type { ReviewedMove } from './classifier'
-import { findPatterns, type PlayedGame } from './patterns'
+import { findPatterns, summarizeGames, type PlayedGame } from './patterns'
 import type { Score } from './score'
 
 const cp = (value: number): Score => ({ kind: 'cp', cp: value })
@@ -123,5 +123,40 @@ describe('findPatterns', () => {
       scores: Array.from({ length: 60 }, (_, i) => (i < 40 ? 500 : -600)),
     } as const
     expect(findPatterns([...repeat(10, bad), ...repeat(10, { side: 'b' })])).toHaveLength(3)
+  })
+})
+
+describe('summarizeGames', () => {
+  it('counts mistakes per 100 moves, by color and stage of the game', () => {
+    const { accuracy, colors, stages } = summarizeGames([
+      ...repeat(5, { side: 'w', moves: 40, blunders: [5, 20, 30, 35] }),
+      ...repeat(5, { side: 'b', moves: 40 }),
+    ])
+    expect(accuracy).toBe(100)
+    expect(colors).toEqual([
+      { label: 'White', rate: 10 },
+      { label: 'Black', rate: 0 },
+    ])
+    expect(stages.map((s) => s.label)).toEqual(['Opening', 'Middle', 'Late'])
+    expect(stages[0].rate).toBeCloseTo(5) // 5 of 100 moves
+    expect(stages[1].rate).toBeCloseTo(100 / 30) // 5 of 150
+    expect(stages[2].rate).toBeCloseTo(100 / 15) // 10 of 150
+  })
+
+  it('gives no rate for a handful of moves', () => {
+    const { colors, stages } = summarizeGames(repeat(1, { side: 'w', moves: 12 }))
+    expect([...colors, ...stages].every((s) => s.rate === null)).toBe(true)
+    expect(summarizeGames([]).accuracy).toBeNull()
+  })
+
+  it('points at the turning point of the latest losses only', () => {
+    const lost = { result: '0-1', scores: [0, 0, -600, -600, -600, -600] }
+    const flagged = { result: '0-1', endReason: 'timeout', moves: 10 } as const
+    const won = { result: '1-0', scores: [0, 0, 600, 600] }
+    expect(summarizeGames([played(won), played(lost), played(flagged)]).losses).toEqual([
+      { game: 1, ply: 3 },
+      { game: 2, ply: 20 },
+    ])
+    expect(summarizeGames(repeat(9, lost)).losses).toHaveLength(5)
   })
 })

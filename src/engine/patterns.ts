@@ -1,5 +1,5 @@
 import type { Game } from '../lib/game'
-import { isSerious, type ReviewedMove } from './classifier'
+import { isSerious, summarize, type ReviewedMove } from './classifier'
 import { findHamartia } from './hamartia'
 import { winProbability, type Score } from './score'
 
@@ -21,6 +21,21 @@ export interface Finding {
   title: string
   detail: string
   moments: Moment[]
+}
+
+/** Mistakes per 100 moves, or null when there are too few moves to say. */
+export interface MistakeRate {
+  label: string
+  rate: number | null
+}
+
+export interface Overview {
+  /** Average accuracy per game, 0-100, or null without any moves. */
+  accuracy: number | null
+  colors: MistakeRate[]
+  stages: MistakeRate[]
+  /** Where the latest losses were decided. */
+  losses: Moment[]
 }
 
 const MAX_FINDINGS = 3
@@ -45,14 +60,48 @@ interface OwnMove extends Moment {
   timeLeft: number | null
 }
 
+const isLate = (m: OwnMove) => m.review.move.moveNumber > 25
+const isMiddle = (m: OwnMove) => m.review.move.moveNumber > 10 && !isLate(m)
+const isColor = (color: 'w' | 'b') => (m: OwnMove) => m.review.move.color === color
+const countMistakes = (moves: OwnMove[]) =>
+  moves.filter((m) => isSerious(m.review.classification)).length
+
+/** Plain numbers about a player's games, there even when no habit stands out. */
+export function summarizeGames(games: PlayedGame[]): Overview {
+  const moves = games.flatMap(ownMoves)
+  const rate = (label: string, inGroup: (move: OwnMove) => boolean): MistakeRate => {
+    const group = moves.filter(inGroup)
+    return {
+      label,
+      rate: group.length < MIN_MOVES ? null : (countMistakes(group) / group.length) * 100,
+    }
+  }
+  const accuracies = games.flatMap(({ side, reviewed }) => summarize(reviewed, side).accuracy ?? [])
+  return {
+    accuracy: accuracies.length
+      ? accuracies.reduce((sum, accuracy) => sum + accuracy, 0) / accuracies.length
+      : null,
+    colors: [rate('White', isColor('w')), rate('Black', isColor('b'))],
+    stages: [
+      rate('Opening', (m) => !isMiddle(m) && !isLate(m)),
+      rate('Middle', isMiddle),
+      rate('Late', isLate),
+    ],
+    losses: games
+      .flatMap(({ game, side, reviewed }, index) => {
+        const hamartia = findHamartia(game, reviewed)
+        if (hamartia?.loser !== side) return []
+        return [{ game: index, ply: hamartia.kind === 'unlost' ? reviewed.length : hamartia.ply }]
+      })
+      .slice(0, MAX_MOMENTS),
+  }
+}
+
 /** Looks for habits that clearly stand out across a player's games, the most useful first. */
 export function findPatterns(games: PlayedGame[]): Finding[] {
   const moves = games.flatMap(ownMoves)
-  const late = (m: OwnMove) => m.review.move.moveNumber > 25
-  const middle = (m: OwnMove) => m.review.move.moveNumber > 10 && !late(m)
   const short = (m: OwnMove) => m.timeLeft !== null && m.timeLeft < LOW_TIME
   const calm = (m: OwnMove) => m.timeLeft !== null && !short(m)
-  const as = (color: 'w' | 'b') => (m: OwnMove) => m.review.move.color === color
 
   return [
     ...findInLosses(games),
@@ -61,22 +110,22 @@ export function findPatterns(games: PlayedGame[]): Finding[] {
       title: 'Time trouble costs you',
       detail: `${bad} of your moves are mistakes once you have under 20% of your time left, ${rest} before that.`,
     })),
-    compare(moves, late, middle, (bad, rest) => ({
+    compare(moves, isLate, isMiddle, (bad, rest) => ({
       kind: 'phase',
       title: 'You slip late in the game',
       detail: `${bad} of your moves are mistakes after move 25, ${rest} from move 11 to 25.`,
     })),
-    compare(moves, middle, late, (bad, rest) => ({
+    compare(moves, isMiddle, isLate, (bad, rest) => ({
       kind: 'phase',
       title: 'The middlegame is your weak spot',
       detail: `${bad} of your moves are mistakes from move 11 to 25, ${rest} later on.`,
     })),
-    compare(moves, as('w'), as('b'), (bad, rest) => ({
+    compare(moves, isColor('w'), isColor('b'), (bad, rest) => ({
       kind: 'color',
       title: 'You play worse as White',
       detail: `${bad} of your moves as White are mistakes, ${rest} as Black.`,
     })),
-    compare(moves, as('b'), as('w'), (bad, rest) => ({
+    compare(moves, isColor('b'), isColor('w'), (bad, rest) => ({
       kind: 'color',
       title: 'You play worse as Black',
       detail: `${bad} of your moves as Black are mistakes, ${rest} as White.`,
