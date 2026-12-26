@@ -27,7 +27,7 @@ export function GameList({ games, username, loading, onSelect, onLoadOlder }: Pr
         <li key={game.url}>
           <button
             onClick={() => onSelect(game)}
-            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left -outline-offset-2 transition-colors hover:bg-[#3c3a37]"
+            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left -outline-offset-2 transition-colors hover:bg-[#323338]"
           >
             <Outcome game={game} username={username} />
             <span className="min-w-0 flex-1 text-sm">
@@ -80,7 +80,7 @@ function PlayerLine({ player, color, won }: PlayerLineProps) {
       <span
         role="img"
         aria-label={color === 'w' ? 'White' : 'Black'}
-        className={`size-2.5 shrink-0 rounded-xs border ${color === 'w' ? 'border-white bg-white' : 'border-[#77736e] bg-[#1b1a18]'}`}
+        className={`size-2.5 shrink-0 rounded-xs border ${color === 'w' ? 'border-white bg-white' : 'border-[#75777e] bg-[#101113]'}`}
       />
       <span className={`truncate ${won ? 'font-semibold' : ''}`}>{player.name}</span>
       {player.rating !== null && <span className="text-muted">({player.rating})</span>}
@@ -92,9 +92,9 @@ function Outcome({ game, username }: { game: OnlineGame; username: string }) {
   const win = sideOf(game, username) === 'w' ? '1-0' : '0-1'
   const [outcome, style] =
     game.result === win
-      ? ['Won', 'bg-cta text-[#1b2610]']
+      ? ['Won', 'bg-best text-[#08201a]']
       : game.result === '1/2-1/2'
-        ? ['Draw', 'bg-[#4a4743] text-ink']
+        ? ['Draw', 'bg-[#42444a] text-ink']
         : ['Lost', 'bg-[#fa412d]/20 text-[#ff9d92]']
   return (
     <span className={`w-11 shrink-0 rounded py-1 text-center text-xs font-bold ${style}`}>

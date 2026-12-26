@@ -49,7 +49,7 @@ export function HamartiaCard({ game, hamartia, onSelect }: Props) {
       <img src="/favicon.svg" alt="" className="size-8 shrink-0" />
       <span className="min-w-0 flex-1 wrap-anywhere">
         <span className="block font-bold">{title}</span>
-        <span className="block text-sm text-[#d6d3cf]">{detail}</span>
+        <span className="block text-sm text-[#d3d4d8]">{detail}</span>
       </span>
     </>
   )

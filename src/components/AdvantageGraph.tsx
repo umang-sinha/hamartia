@@ -53,7 +53,7 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
         onSelect(Math.round(((event.clientX - box.left) / box.width) * (data.length - 1)))
       }}
     >
-      <ResponsiveContainer width="100%" height="100%" className="overflow-hidden rounded-lg bg-[#403d39]">
+      <ResponsiveContainer width="100%" height="100%" className="overflow-hidden rounded-lg bg-[#393b40]">
         <AreaChart
           data={data}
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
@@ -70,14 +70,14 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
             fill="#e8e6e3"
             fillOpacity={1}
             isAnimationActive={false}
-            activeDot={{ r: 4, fill: '#81b64c', stroke: '#262421', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: '#2fa58a', stroke: '#191a1c', strokeWidth: 2 }}
           />
-          <ReferenceLine y={50} stroke="#8b8782" strokeWidth={1} />
-          <ReferenceLine x={ply} stroke="#81b64c" strokeWidth={2} />
+          <ReferenceLine y={50} stroke="#888a91" strokeWidth={1} />
+          <ReferenceLine x={ply} stroke="#2fa58a" strokeWidth={2} />
           <Tooltip
             wrapperStyle={{ zIndex: 1 }}
             isAnimationActive={false}
-            cursor={{ stroke: '#a8a5a1', strokeWidth: 1 }}
+            cursor={{ stroke: '#a5a7ad', strokeWidth: 1 }}
             content={({ active, payload }) => {
               const point = payload?.[0]?.payload as Point | undefined
               return active && point ? (
@@ -97,7 +97,7 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
           ? dot(i + 1, CLASSIFICATION_STYLE[classification].color, 'size-2.5 border-[1.5px]')
           : null,
       )}
-      {data[ply] && dot(ply, '#81b64c', 'size-3 border-2', 'graph-position')}
+      {data[ply] && dot(ply, '#2fa58a', 'size-3 border-2', 'graph-position')}
     </div>
   )
 }

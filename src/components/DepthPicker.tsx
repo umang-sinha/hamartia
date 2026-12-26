@@ -16,7 +16,7 @@ export function DepthPicker({ depth, onChange }: Props) {
         {DEPTHS.map((option) => (
           <label
             key={option.depth}
-            className="cursor-pointer rounded-md px-2 py-1.5 text-center text-sm text-muted transition-colors hover:text-ink has-checked:bg-[#4a4743] has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-cta"
+            className="cursor-pointer rounded-md px-2 py-1.5 text-center text-sm text-muted transition-colors hover:text-ink has-checked:bg-[#42444a] has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-cta"
           >
             <input
               type="radio"

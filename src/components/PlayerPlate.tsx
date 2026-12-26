@@ -16,7 +16,7 @@ export function PlayerPlate({ player, color, material }: Props) {
       <span
         aria-label={color === 'w' ? 'White' : 'Black'}
         role="img"
-        className={`size-7 shrink-0 rounded border ${color === 'w' ? 'border-white bg-white' : 'border-[#5b5854] bg-[#1b1a18]'}`}
+        className={`size-7 shrink-0 rounded border ${color === 'w' ? 'border-white bg-white' : 'border-[#5a5c63] bg-[#101113]'}`}
       />
       <div className="min-w-0 leading-tight">
         <div className="flex gap-1.5 text-sm">

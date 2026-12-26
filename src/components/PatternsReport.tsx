@@ -75,12 +75,12 @@ function FindingCard({ finding, games, onOpen }: FindingCardProps) {
   return (
     <section className="rounded-lg bg-app p-3" data-testid="finding">
       <h2 className="font-bold">{finding.title}</h2>
-      <p className="mt-0.5 text-sm text-[#d6d3cf]">{finding.detail}</p>
+      <p className="mt-0.5 text-sm text-[#d3d4d8]">{finding.detail}</p>
       <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Examples">
         {finding.moments.map((moment) => (
           <li key={moment.game} className="max-w-full">
             <button
-              className="block max-w-full truncate rounded-md bg-[#3c3a37] px-2 py-1 text-xs transition-colors hover:bg-[#4a4743]"
+              className="block max-w-full truncate rounded-md bg-[#323338] px-2 py-1 text-xs transition-colors hover:bg-[#42444a]"
               onClick={() => onOpen(games[moment.game], moment.ply)}
             >
               {describeMoment(games[moment.game], moment)}
@@ -118,7 +118,7 @@ function Progress({ progress, onCancel }: { progress: number; onCancel: () => vo
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2 overflow-hidden rounded-full bg-[#4a4743]"
+        className="h-2 overflow-hidden rounded-full bg-[#42444a]"
       >
         <div
           className="h-full rounded-full bg-cta transition-[width] duration-200"

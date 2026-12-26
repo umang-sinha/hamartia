@@ -33,7 +33,7 @@ export function Controls(props: Props) {
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-10 flex-1 items-center justify-center rounded-lg transition-colors disabled:opacity-35 ${pressed ? 'bg-[#4a4743] text-cta' : 'bg-[#3c3a37] enabled:hover:bg-[#4a4743]'}`}
+      className={`flex h-10 flex-1 items-center justify-center rounded-lg transition-colors disabled:opacity-35 ${pressed ? 'bg-[#42444a] text-best' : 'bg-[#323338] enabled:hover:bg-[#42444a]'}`}
     >
       <Icon className="size-5" aria-hidden />
     </button>

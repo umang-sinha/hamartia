@@ -25,7 +25,7 @@ export function ClassificationIcon({ classification, size = '1.125rem', classNam
       aria-label={label}
       title={label}
       className={`inline-flex shrink-0 items-center justify-center rounded-full ${className}`}
-      style={{ width: size, height: size, backgroundColor: color, color: dark ? '#262421' : '#fff' }}
+      style={{ width: size, height: size, backgroundColor: color, color: dark ? '#191a1c' : '#fff' }}
     >
       {classification === 'best' && <Star {...icon} fill="currentColor" />}
       {classification === 'excellent' && <ThumbsUp {...icon} fill="currentColor" />}

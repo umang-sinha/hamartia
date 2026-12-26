@@ -73,7 +73,7 @@ export function ReviewPanel(props: Props) {
         <>
           {hamartia && <HamartiaCard game={game} hamartia={hamartia} onSelect={onSelect} />}
           <AccuracyHeader game={game} white={white} black={black} />
-          <Suspense fallback={<div className="h-24 shrink-0 rounded-lg bg-[#403d39]" />}>
+          <Suspense fallback={<div className="h-24 shrink-0 rounded-lg bg-[#393b40]" />}>
             <AdvantageGraph
               evaluations={evaluations}
               reviewed={reviewed}
@@ -114,7 +114,7 @@ function Progress({ done, total, onCancel }: { done: number; total: number; onCa
         aria-valuenow={done}
         aria-valuemin={0}
         aria-valuemax={total}
-        className="h-2 overflow-hidden rounded-full bg-[#4a4743]"
+        className="h-2 overflow-hidden rounded-full bg-[#42444a]"
       >
         <div
           className="h-full rounded-full bg-cta transition-[width] duration-200"

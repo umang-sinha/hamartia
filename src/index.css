@@ -1,14 +1,15 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-app: #302e2b;
-  --color-panel: #262421;
-  --color-raised: #312e2b;
-  --color-line: #3c3a37;
+  --color-app: #222326;
+  --color-panel: #191a1c;
+  --color-raised: #222326;
+  --color-line: #323338;
   --color-ink: #f1f0ee;
-  --color-muted: #a8a5a1;
-  --color-cta: #81b64c;
-  --color-cta-hover: #95bb4a;
+  --color-muted: #a5a7ad;
+  --color-cta: #f2e6d0;
+  --color-best: #2fa58a;
+  --color-cta-hover: #fff8ea;
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -27,22 +28,22 @@
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: #55524e transparent;
+    scrollbar-color: #50525a transparent;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply rounded-lg bg-cta px-4 py-2.5 font-bold text-[#1b2610] transition-colors hover:bg-cta-hover disabled:opacity-50;
+    @apply rounded-lg bg-cta px-4 py-2.5 font-bold text-[#2a2118] transition-colors hover:bg-cta-hover disabled:opacity-50;
   }
   .btn-secondary {
-    @apply rounded-lg bg-[#3c3a37] px-4 py-2 font-semibold transition-colors hover:bg-[#4a4743] disabled:opacity-50;
+    @apply rounded-lg bg-[#323338] px-4 py-2 font-semibold transition-colors hover:bg-[#42444a] disabled:opacity-50;
   }
   /* A light edge drawn behind a black piece, so it stands out on the dark background.
      The artwork sets its colors inline, hence !important. */
   .piece-outline * {
-    fill: #c4c1bd !important;
-    stroke: #c4c1bd !important;
+    fill: #c2c3c7 !important;
+    stroke: #c2c3c7 !important;
     stroke-width: 5 !important;
   }
   .field {

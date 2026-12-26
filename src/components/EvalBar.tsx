@@ -18,14 +18,14 @@ export function EvalBar({ score, orientation }: Props) {
       role="img"
       aria-label={score ? `Evaluation ${formatScore(score)}` : 'No evaluation yet'}
       data-testid="eval-bar"
-      className="relative w-6 shrink-0 overflow-hidden rounded-sm bg-[#403d39] sm:w-7"
+      className="relative w-6 shrink-0 overflow-hidden rounded-sm bg-[#393b40] sm:w-7"
     >
       <div
         className={`absolute inset-x-0 h-full bg-white transition-transform duration-500 ease-out ${flipped ? 'top-0 origin-top' : 'bottom-0 origin-bottom'}`}
         style={{ transform: `scaleY(${white / 100})` }}
       />
       <span
-        className={`absolute inset-x-0 text-center text-[9px] font-bold tracking-tight tabular-nums sm:text-[10px] ${atBottom ? 'bottom-1' : 'top-1'} ${whiteWinning ? 'text-[#312e2b]' : 'text-white'}`}
+        className={`absolute inset-x-0 text-center text-[9px] font-bold tracking-tight tabular-nums sm:text-[10px] ${atBottom ? 'bottom-1' : 'top-1'} ${whiteWinning ? 'text-[#222326]' : 'text-white'}`}
       >
         {label}
       </span>

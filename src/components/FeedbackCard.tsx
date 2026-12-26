@@ -8,7 +8,7 @@ export function ScoreChip({ score }: { score: Score }) {
   const whiteAhead = score.kind === 'mate' ? score.winner === 'w' : score.cp >= 0
   return (
     <span
-      className={`rounded px-1.5 py-0.5 text-xs font-bold tabular-nums ${whiteAhead ? 'bg-[#f1f0ee] text-[#262421]' : 'bg-[#1b1a18] text-white'}`}
+      className={`rounded px-1.5 py-0.5 text-xs font-bold tabular-nums ${whiteAhead ? 'bg-[#f1f0ee] text-[#191a1c]' : 'bg-[#101113] text-white'}`}
     >
       {formatScore(score)}
     </span>
