@@ -1,11 +1,14 @@
+import { Search } from 'lucide-react'
 import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode } from 'react'
 import { archiveLabel } from '../api/chessCom'
 import { sideOf, type OnlineGame } from '../api/onlineGame'
+import { BATCH, usePatterns } from '../hooks/usePatterns'
 import { usePlayerGames } from '../hooks/usePlayerGames'
-import { navigate } from '../hooks/useRoute'
+import { goBack, navigate } from '../hooks/useRoute'
 import type { Route, Site } from '../lib/route'
 import { GameList } from './GameList'
 import { InlineError } from './InlineError'
+import { PatternsReport } from './PatternsReport'
 
 export type OpenGame = (pgn: string, side: 'white' | 'black', ply?: number) => string | null
 
@@ -19,29 +22,48 @@ interface Props {
   onOpen: OpenGame
 }
 
-/** Finds a player's games on one site. */
+/** Finds a player's games on one site, to review one of them or to compare the latest. */
 export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
   const label = SITE_NAMES[site]
   const [input, setInput] = useState('')
   const list = usePlayerGames(site)
   const { games, months, setError } = list
   const wanted = route?.name ?? null
+  const page = (name: string, patterns = false): Route => ({ view: 'games', site, name, patterns })
+  const leaveReport = () => goBack(wanted ? page(wanted) : { view: 'start' })
+  const report = usePatterns(site, wanted ?? '', (message, hasReport) => {
+    setError(message)
+    if (!hasReport) leaveReport()
+  })
+
   const found = wanted !== null && list.name === wanted
+  const showReport = found && route !== null && route.patterns
+
+  function search(name: string, onFound?: (name: string) => void) {
+    report.reset()
+    list.search(name, onFound)
+  }
 
   // The address can name a player before anyone has searched: after a reload, or from a link.
   const followAddress = useEffectEvent((name: string) => {
     if (list.asked.current === name) return
     setInput(name)
-    list.search(name)
+    search(name)
   })
   useEffect(() => {
     if (wanted) followAddress(wanted)
   }, [wanted])
 
+  const followReport = useEffectEvent(() => {
+    if (!showReport) report.cancel()
+    else if (!report.patterns) void report.find(BATCH)
+  })
+  useEffect(() => followReport(), [showReport])
+
   function submit(event: FormEvent) {
     event.preventDefault()
-    list.search(input, (name) => {
-      if (name !== wanted) navigate({ view: 'games', site, name, patterns: false })
+    search(input, (name) => {
+      if (name !== wanted || route?.patterns) navigate(page(name))
     })
   }
 
@@ -67,38 +89,73 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
         </button>
       </form>
       <InlineError message={list.error} />
-      <div className={`grid gap-3 ${months.length && found ? 'sm:grid-cols-[2fr_3fr]' : ''}`}>
-        {found && months.length > 0 && (
-          <label>
-            <span className="mb-1.5 block text-sm text-muted">Month</span>
-            <select
-              className="field h-10 py-0"
-              value={list.month}
-              onChange={(e) => list.selectMonth(e.target.value)}
-            >
-              {months.map((url) => (
-                <option key={url} value={url}>
-                  {archiveLabel(url)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {depthPicker}
-      </div>
-      {found && games?.length === 0 && (
-        <p className="py-6 text-center text-sm text-muted">
-          No standard games in {archiveLabel(list.month)}. Pick another month.
-        </p>
-      )}
-      {found && games && games.length > 0 && (
-        <GameList
-          games={games}
-          username={wanted}
-          loading={list.loading}
-          onSelect={openGame}
-          onLoadOlder={list.older === null ? undefined : list.loadOlder}
+      {showReport && (report.progress !== null || report.patterns) ? (
+        <PatternsReport
+          progress={report.progress}
+          patterns={report.patterns}
+          onAddMore={() => {
+            setError(null)
+            void report.find((report.patterns?.count ?? 0) + BATCH)
+          }}
+          onCancel={() => {
+            report.cancel()
+            if (!report.patterns) leaveReport()
+          }}
+          onBack={leaveReport}
+          onOpen={({ pgn, side }, ply) =>
+            setError(onOpen(pgn, side === 'b' ? 'black' : 'white', ply))
+          }
         />
+      ) : (
+        <>
+          <div className={`grid gap-3 ${months.length && found ? 'sm:grid-cols-[2fr_3fr]' : ''}`}>
+            {found && months.length > 0 && (
+              <label>
+                <span className="mb-1.5 block text-sm text-muted">Month</span>
+                <select
+                  className="field h-10 py-0"
+                  value={list.month}
+                  onChange={(e) => list.selectMonth(e.target.value)}
+                >
+                  {months.map((url) => (
+                    <option key={url} value={url}>
+                      {archiveLabel(url)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {depthPicker}
+          </div>
+          {found && games?.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted">
+              No standard games in {archiveLabel(list.month)}. Pick another month.
+            </p>
+          )}
+          {found && games && (
+            <button
+              className="btn-secondary flex items-center justify-center gap-2 text-sm"
+              onClick={() => {
+                setError(null)
+                navigate(page(wanted, true))
+              }}
+            >
+              <Search className="size-4" aria-hidden />
+              {report.patterns
+                ? `Show patterns in the last ${report.patterns.count} games`
+                : `Find patterns in the last ${BATCH} games`}
+            </button>
+          )}
+          {found && games && games.length > 0 && (
+            <GameList
+              games={games}
+              username={wanted}
+              loading={list.loading}
+              onSelect={openGame}
+              onLoadOlder={list.older === null ? undefined : list.loadOlder}
+            />
+          )}
+        </>
       )}
     </>
   )
