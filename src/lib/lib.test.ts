@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { numberLine, parseGame, pvToSan } from './game'
+import { describePieces, getMaterial } from './material'
 import { formatTimeControl } from './timeControl'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
@@ -39,6 +40,17 @@ it('converts engine lines to SAN and numbers them', () => {
   expect(pvToSan(START, ['e2e4', 'e7e5', 'a1a8'])).toEqual(['e4', 'e5'])
   expect(numberLine(START, ['e4', 'e5', 'Nf3'])).toBe('1. e4 e5 2. Nf3')
   expect(numberLine(START.replace(' w ', ' b '), ['e5', 'Nf3'])).toBe('1... e5 2. Nf3')
+})
+
+it('counts material', () => {
+  expect(getMaterial(START)).toEqual({ captured: { w: [], b: [] }, delta: 0 })
+  const missingQueen = getMaterial(START.replace('rnbqkbnr', 'rnb1kbnr'))
+  expect(missingQueen).toEqual({ captured: { w: ['q'], b: [] }, delta: 9 })
+})
+
+it('describes captured pieces in words', () => {
+  expect(describePieces(['p', 'p', 'n', 'q'])).toBe('2 pawns, 1 knight, 1 queen')
+  expect(describePieces([])).toBe('')
 })
 
 it('formats Chess.com values', () => {
