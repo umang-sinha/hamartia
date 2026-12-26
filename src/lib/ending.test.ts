@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeEnding } from './ending'
+import { describeEnding, findLoss } from './ending'
 import { parseGame } from './game'
 
 /** Describes a game between Ann (White) and Bo (Black). */
@@ -75,5 +75,29 @@ describe('describeEnding', () => {
 
   it('says nothing about an unfinished game', () => {
     expect(ending('*')).toBeNull()
+  })
+})
+
+describe('findLoss', () => {
+  const loss = (result: string, termination: string, moves = '1. e4 e5') =>
+    findLoss(parseGame(`[Result "${result}"]\n[Termination "${termination}"]\n\n${moves} ${result}`))
+
+  it('marks the king of the side that lost', () => {
+    expect(loss('1-0', 'Ann won by resignation')).toEqual({ square: 'e8', reason: 'resignation' })
+    expect(loss('0-1', 'Bo won on time')).toEqual({ square: 'e1', reason: 'timeout' })
+    expect(loss('0-1', 'Bo won - game abandoned')).toEqual({ square: 'e1', reason: 'abandonment' })
+  })
+
+  it('finds the king where it stood at the end', () => {
+    const moves = '1. e4 e5 2. Nf3 Nf6 3. Bc4 Bc5 4. O-O Ke7'
+    expect(loss('0-1', 'Bo won by resignation', moves)?.square).toBe('g1')
+    expect(loss('1-0', 'Ann won by resignation', moves)?.square).toBe('e7')
+  })
+
+  it('returns null when nobody lost or the reason is unknown', () => {
+    expect(loss('1/2-1/2', 'Game drawn by agreement')).toBeNull()
+    expect(loss('1/2-1/2', 'Time forfeit')).toBeNull()
+    expect(loss('*', 'Unterminated')).toBeNull()
+    expect(loss('1-0', '?')).toBeNull()
   })
 })

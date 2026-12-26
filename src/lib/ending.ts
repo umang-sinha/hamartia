@@ -72,3 +72,17 @@ export function describeEnding({ result, endReason, white, black }: Game): strin
   if (!endReason) return outcome
   return `${outcome} ${endReason === 'timeout' ? 'on time' : `by ${endReason}`}`
 }
+
+export interface Loss {
+  /** Where the losing king stood at the end. */
+  square: string
+  reason: EndReason
+}
+
+/** Who lost and why, or null when nobody lost or the reason is unknown. */
+export function findLoss({ result, endReason, fens }: Game): Loss | null {
+  const loser = result === '1-0' ? 'b' : result === '0-1' ? 'w' : null
+  if (!loser || !endReason) return null
+  const [square] = new Chess(fens[fens.length - 1]).findPiece({ type: 'k', color: loser })
+  return { square, reason: endReason }
+}
