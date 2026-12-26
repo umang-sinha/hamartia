@@ -1,4 +1,4 @@
-import { Area, AreaChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { isSerious, type ReviewedMove } from '../engine/classifier'
 import { formatScore, winProbability } from '../engine/score'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
@@ -28,11 +28,23 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
       score: formatScore(evaluation.score),
     }
   })
-  const current = data[ply]
+  // Drawn over the plot rather than in it, where the edges would cut the outer ones in half.
+  const dot = (at: number, color: string, size: string, testId?: string) => (
+    <span
+      key={testId ?? at}
+      data-testid={testId}
+      className={`pointer-events-none absolute -translate-1/2 rounded-full border-panel ${size}`}
+      style={{
+        left: `${(at / (data.length - 1)) * 100}%`,
+        top: `${100 - data[at].white}%`,
+        backgroundColor: color,
+      }}
+    />
+  )
 
   return (
     <div
-      className="h-24 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-[#403d39]"
+      className="relative isolate h-24 shrink-0 cursor-pointer"
       data-testid="graph"
       // Recharts updates its active point a frame after the pointer moves, so a tap
       // would arrive too early. The plot fills this box, so the position is enough.
@@ -41,7 +53,7 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
         onSelect(Math.round(((event.clientX - box.left) / box.width) * (data.length - 1)))
       }}
     >
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" className="overflow-hidden rounded-lg bg-[#403d39]">
         <AreaChart
           data={data}
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
@@ -62,23 +74,8 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
           />
           <ReferenceLine y={50} stroke="#8b8782" strokeWidth={1} />
           <ReferenceLine x={ply} stroke="#81b64c" strokeWidth={2} />
-          {reviewed.map((review, i) =>
-            isSerious(review.classification) ? (
-              <ReferenceDot
-                key={i}
-                x={i + 1}
-                y={data[i + 1].white}
-                r={4}
-                fill={CLASSIFICATION_STYLE[review.classification].color}
-                stroke="#262421"
-                strokeWidth={1.5}
-              />
-            ) : null,
-          )}
-          {current && (
-            <ReferenceDot x={ply} y={current.white} r={5} fill="#81b64c" stroke="#262421" strokeWidth={2} />
-          )}
           <Tooltip
+            wrapperStyle={{ zIndex: 1 }}
             isAnimationActive={false}
             cursor={{ stroke: '#a8a5a1', strokeWidth: 1 }}
             content={({ active, payload }) => {
@@ -95,6 +92,12 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
           />
         </AreaChart>
       </ResponsiveContainer>
+      {reviewed.map(({ classification }, i) =>
+        isSerious(classification)
+          ? dot(i + 1, CLASSIFICATION_STYLE[classification].color, 'size-2.5 border-[1.5px]')
+          : null,
+      )}
+      {data[ply] && dot(ply, '#81b64c', 'size-3 border-2', 'graph-position')}
     </div>
   )
 }
