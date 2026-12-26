@@ -1,12 +1,12 @@
-import { Clock, Flag, LogOut } from 'lucide-react'
+import { Clock, Flag, Hash, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { EndReason, Loss } from '../lib/ending'
 import { SquareBadge } from './SquareBadge'
 
 const icon = { width: '60%', height: '60%', strokeWidth: 3, 'aria-hidden': true } as const
 
-/** Only the endings that the final position does not show by itself. */
 const ICONS: Partial<Record<EndReason, ReactNode>> = {
+  checkmate: <Hash {...icon} />,
   resignation: <Flag {...icon} fill="currentColor" />,
   timeout: <Clock {...icon} />,
   abandonment: <LogOut {...icon} />,
