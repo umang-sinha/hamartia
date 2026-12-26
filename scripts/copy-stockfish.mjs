@@ -1,6 +1,6 @@
 // Copies the single-threaded lite Stockfish build into /public so it is served
 // as a plain static file (never bundled) and needs no COOP/COEP headers.
-import { copyFileSync, mkdirSync, readdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -16,4 +16,10 @@ mkdirSync(out, { recursive: true })
 copyFileSync(join(pkg, 'bin', script), join(out, 'stockfish.js'))
 copyFileSync(join(pkg, 'bin', script.replace(/\.js$/, '.wasm')), join(out, 'stockfish.wasm'))
 copyFileSync(join(pkg, 'Copying.txt'), join(out, 'COPYING.txt'))
+// The GPL asks for directions to the exact source code next to the engine files.
+const { version } = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'))
+writeFileSync(
+  join(out, 'SOURCE.txt'),
+  `${script} from Stockfish.js ${version}, unmodified.\nSource code: https://github.com/nmrugg/stockfish.js/tree/v${version}\n`,
+)
 console.log(`Copied ${script} to public/stockfish/`)
