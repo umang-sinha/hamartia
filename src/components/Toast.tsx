@@ -16,10 +16,10 @@ export function Toast({ message, onDismiss }: Props) {
   return message ? (
     <div
       role="alert"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-lg bg-[#b3261a] px-4 py-3 text-sm text-white shadow-xl"
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 lg:mx-0 rounded-lg bg-[#b3261a] px-4 py-3 text-sm text-white shadow-xl"
     >
       <span className="flex-1">{message}</span>
-      <button aria-label="Dismiss" onClick={onDismiss}>
+      <button aria-label="Dismiss" className="-m-2 rounded p-2" onClick={onDismiss}>
         <X className="size-4" aria-hidden />
       </button>
     </div>
