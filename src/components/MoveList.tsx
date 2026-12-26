@@ -27,6 +27,12 @@ export function MoveList({ moves, reviewed, ply, result, onSelect }: Props) {
     if (item.top < box.top || item.bottom > box.bottom) {
       list.current.scrollTop += item.top - box.top - (box.height - item.height) / 2
     }
+    // On a low screen the panel cuts off the end of the list. On a phone it does not scroll.
+    const panel = list.current.parentElement
+    if (!panel) return
+    const hidden =
+      active.current.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom
+    if (hidden > 0) panel.scrollTop += hidden + 8
   }, [ply])
 
   // A game set up with Black to move starts on the right-hand column.
