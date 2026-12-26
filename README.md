@@ -2,8 +2,8 @@
 
 <img src="public/favicon.svg" width="96" alt="Logo: a Greek tragedy mask wearing a chess king's cross">
 
-Free chess game review in your browser. Load a game from Chess.com or paste a PGN, and
-Stockfish rates every move on your own device. No account, and nothing is uploaded.
+Free chess game review in your browser. Load a game from Chess.com or Lichess, or paste a
+PGN, and Stockfish rates every move on your own device. No account, and nothing is uploaded.
 
 **Try it at [hamartia.umangsinha.in](https://hamartia.umangsinha.in)**
 
@@ -14,12 +14,18 @@ guards h2, and loses the match.*
 
 ## What it does
 
-- **Finds your games.** Enter a Chess.com username and pick a game, or paste a PGN from
-  any site.
+- **Finds your games.** Enter a Chess.com or Lichess username and pick a game, or paste a
+  PGN from any site. Your username is remembered on your device for the next visit.
+- **Names the move that lost the game**, or tells you when no single move did.
+- **Finds your patterns.** Reviews your last 20 games together and reports habits that
+  clearly stand out, such as letting won games slip or losing your way in time trouble.
 - **Rates every move**, from best to blunder, and shows what to play instead.
 - **Sums up the game** with an accuracy score for each player and a graph of who was ahead.
 - **Lets you try other moves.** Drag a piece in any position to see what Stockfish thinks.
-- **Shows how it ended**, with a badge on the king that resigned, ran out of time or left.
+- **Shows how it ended**, with a badge on the king that was mated, resigned, ran out of time
+  or left.
+- **Shares a review with a link.** The link holds the whole game, in the part of the address
+  that browsers do not send to any server.
 
 Arrow keys step through the game, and <kbd>F</kbd> flips the board. Only standard chess is
 supported, not variants such as Chess960.
@@ -38,6 +44,10 @@ gave away:
 | Inaccuracy | up to 12 |
 | Mistake | up to 22 |
 | Blunder | more than 22 |
+
+The hamartia is the last mistake or blunder the loser made while still in the game, meaning
+with a winning chance of at least 40%. Some games have none: the loser slipped away in small
+steps, or ran out of time in a good position.
 
 Winning chance and move accuracy use the
 [formulas Lichess publishes](https://lichess.org/page/accuracy). A player's accuracy is
@@ -62,9 +72,9 @@ published to GitHub Pages by [`deploy.yml`](.github/workflows/deploy.yml).
 
 ## Code
 
-- `src/api/`: Chess.com's public API
-- `src/engine/`: Stockfish worker, analysis of a whole game, move ratings
-- `src/lib/`: PGN parsing, game endings, time controls, captured pieces
+- `src/api/`: the public APIs of Chess.com and Lichess
+- `src/engine/`: Stockfish worker, analysis of whole games, move ratings, patterns
+- `src/lib/`: PGN parsing, links, opening names, game endings, time controls
 - `src/hooks/`, `src/components/`: user interface
 
 The engine is the "lite" single-threaded build of Stockfish 19. It is a 2 MB download and
@@ -85,6 +95,7 @@ The logo is a tragedy mask wearing a king's cross.
 
 Hamartia is free software under the [GNU General Public License v3.0](LICENSE). It includes
 [Stockfish.js](https://github.com/nmrugg/stockfish.js), a browser build of
-[Stockfish](https://stockfishchess.org) under the same license.
+[Stockfish](https://stockfishchess.org) under the same license. Opening names come from the
+public-domain [chess-openings](https://github.com/lichess-org/chess-openings) list.
 
 Not affiliated with Chess.com or Lichess.
