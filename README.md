@@ -96,6 +96,7 @@ The logo is a tragedy mask wearing a king's cross.
 Hamartia is free software under the [GNU General Public License v3.0](LICENSE). It includes
 [Stockfish.js](https://github.com/nmrugg/stockfish.js), a browser build of
 [Stockfish](https://stockfishchess.org) under the same license. Opening names come from the
-public-domain [chess-openings](https://github.com/lichess-org/chess-openings) list.
+public-domain [chess-openings](https://github.com/lichess-org/chess-openings) list. The chess
+pieces are Merida by Armando Hernandez Marroquin, under the GPL v2 or later.
 
 Not affiliated with Chess.com or Lichess.

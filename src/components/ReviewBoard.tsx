@@ -4,6 +4,7 @@ import type { Classification } from '../engine/classifier'
 import type { Loss } from '../lib/ending'
 import { ClassificationIcon } from './ClassificationIcon'
 import { LossBadge } from './LossBadge'
+import { pieces } from './pieces'
 import { SquareBadge } from './SquareBadge'
 
 const HIGHLIGHT: CSSProperties = { backgroundColor: 'rgba(255, 190, 60, 0.6)' }
@@ -33,6 +34,7 @@ export function ReviewBoard(props: Props) {
         options={{
           id: 'review',
           position: fen,
+          pieces,
           boardOrientation: orientation,
           boardStyle: { borderRadius: 4, overflow: 'hidden' },
           lightSquareStyle: { backgroundColor: '#e6e9ee' },

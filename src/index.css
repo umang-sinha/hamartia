@@ -39,12 +39,10 @@
   .btn-secondary {
     @apply rounded-lg bg-[#323338] px-4 py-2 font-semibold transition-colors hover:bg-[#42444a] disabled:opacity-50;
   }
-  /* A light edge drawn behind a black piece, so it stands out on the dark background.
-     The artwork sets its colors inline, hence !important. */
-  .piece-outline * {
-    fill: #c2c3c7 !important;
-    stroke: #c2c3c7 !important;
-    stroke-width: 5 !important;
+  /* A light edge around a black piece, so it stands out on the dark background. */
+  .piece-outline {
+    filter: drop-shadow(0.7px 0 #c2c3c7) drop-shadow(-0.7px 0 #c2c3c7)
+      drop-shadow(0 0.7px #c2c3c7) drop-shadow(0 -0.7px #c2c3c7);
   }
   .field {
     @apply w-full rounded-lg border border-line bg-app px-3 py-2.5 placeholder:text-muted;

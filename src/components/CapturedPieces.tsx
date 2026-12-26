@@ -1,5 +1,5 @@
-import { defaultPieces } from 'react-chessboard'
 import { describePieces, type CapturablePiece } from '../lib/material'
+import { pieces as artwork } from './pieces'
 
 interface Props {
   /** Color of the captured pieces, which is the opponent's. */
@@ -21,12 +21,9 @@ export function CapturedPieces({ color, pieces }: Props) {
           <span
             key={i}
             data-piece={name}
-            className={`relative size-6 shrink-0 ${pieces[i - 1] === type ? overlap : ''}`}
+            className={`size-6 shrink-0 ${color === 'b' ? 'piece-outline' : ''} ${pieces[i - 1] === type ? overlap : ''}`}
           >
-            {color === 'b' && (
-              <span className="piece-outline absolute inset-0">{defaultPieces[name]()}</span>
-            )}
-            <span className="absolute inset-0">{defaultPieces[name]()}</span>
+            {artwork[name]()}
           </span>
         )
       })}
