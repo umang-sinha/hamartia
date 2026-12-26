@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-app: #302e2b;
+  --color-panel: #262421;
+  --color-raised: #312e2b;
+  --color-line: #3c3a37;
+  --color-ink: #f1f0ee;
+  --color-muted: #a8a5a1;
+  --color-cta: #81b64c;
+  --color-cta-hover: #95bb4a;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-app);
+    color: var(--color-ink);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cta);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #55524e transparent;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply rounded-lg bg-cta px-4 py-2.5 font-bold text-[#1b2610] transition-colors hover:bg-cta-hover disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply rounded-lg bg-[#3c3a37] px-4 py-2 font-semibold transition-colors hover:bg-[#4a4743] disabled:opacity-50;
+  }
+  /* A light edge drawn behind a black piece, so it stands out on the dark background.
+     The artwork sets its colors inline, hence !important. */
+  .piece-outline * {
+    fill: #c4c1bd !important;
+    stroke: #c4c1bd !important;
+    stroke-width: 5 !important;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-app px-3 py-2.5 placeholder:text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
+}
