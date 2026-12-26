@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseGame } from './game'
+import { numberLine, parseGame, pvToSan } from './game'
 import { formatTimeControl } from './timeControl'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
@@ -33,6 +33,12 @@ describe('parseGame', () => {
     expect(() => parseGame('[White "a"]\n\n*')).toThrow('no moves')
     expect(() => parseGame('{{{ [')).toThrow('Invalid PGN')
   })
+})
+
+it('converts engine lines to SAN and numbers them', () => {
+  expect(pvToSan(START, ['e2e4', 'e7e5', 'a1a8'])).toEqual(['e4', 'e5'])
+  expect(numberLine(START, ['e4', 'e5', 'Nf3'])).toBe('1. e4 e5 2. Nf3')
+  expect(numberLine(START.replace(' w ', ' b '), ['e5', 'Nf3'])).toBe('1... e5 2. Nf3')
 })
 
 it('formats Chess.com values', () => {

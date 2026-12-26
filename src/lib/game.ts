@@ -80,3 +80,32 @@ export function parseGame(pgn: string): Game {
     endsInDraw: chess.isThreefoldRepetition() || chess.isDrawByFiftyMoves(),
   }
 }
+
+/** Converts engine moves (UCI) to SAN, stopping at the first one that does not apply. */
+export function pvToSan(fen: string, pv: string[], limit = 8): string[] {
+  const chess = new Chess(fen)
+  const line: string[] = []
+  for (const uci of pv.slice(0, limit)) {
+    try {
+      line.push(chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san)
+    } catch {
+      break
+    }
+  }
+  return line
+}
+
+/** Numbers a SAN line starting from `fen`: `3... Nf6 4. d3`. */
+export function numberLine(fen: string, line: string[]): string {
+  const [, turn, , , , fullmove] = fen.split(' ')
+  let number = Number(fullmove)
+  let white = turn === 'w'
+  return line
+    .map((san, i) => {
+      const prefix = white ? `${number}. ` : i === 0 ? `${number}... ` : ''
+      if (!white) number++
+      white = !white
+      return prefix + san
+    })
+    .join(' ')
+}
