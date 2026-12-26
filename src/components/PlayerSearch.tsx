@@ -95,7 +95,9 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
         <GameList
           games={games}
           username={wanted}
+          loading={list.loading}
           onSelect={openGame}
+          onLoadOlder={list.older === null ? undefined : list.loadOlder}
         />
       )}
     </>

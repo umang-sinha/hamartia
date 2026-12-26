@@ -7,11 +7,20 @@ const PAGE = 50
 interface Props {
   games: OnlineGame[]
   username: string
+  loading: boolean
   onSelect: (game: OnlineGame) => void
+  /** Missing when all games are here. */
+  onLoadOlder?: () => void
 }
 
-export function GameList({ games, username, onSelect }: Props) {
+export function GameList({ games, username, loading, onSelect, onLoadOlder }: Props) {
   const [shown, setShown] = useState(PAGE)
+
+  function showMore() {
+    if (shown >= games.length) onLoadOlder?.()
+    setShown(Math.min(shown, games.length) + PAGE)
+  }
+
   return (
     <ul className="-mx-2 -mb-4 min-h-0 flex-1 overflow-y-auto pb-2 sm:-mb-5" data-testid="game-list">
       {games.slice(0, shown).map((game) => (
@@ -44,10 +53,14 @@ export function GameList({ games, username, onSelect }: Props) {
           </button>
         </li>
       ))}
-      {shown < games.length && (
+      {(shown < games.length || onLoadOlder) && (
         <li className="p-2">
-          <button className="btn-secondary w-full text-sm" onClick={() => setShown(shown + PAGE)}>
-            Show more ({games.length - shown} left)
+          <button className="btn-secondary w-full text-sm" disabled={loading} onClick={showMore}>
+            {shown < games.length
+              ? `Show more (${games.length - shown} left)`
+              : loading
+                ? 'Loading…'
+                : 'Load older games'}
           </button>
         </li>
       )}

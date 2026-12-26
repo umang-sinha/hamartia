@@ -7,7 +7,7 @@ import { DepthPicker } from './DepthPicker'
 import { InlineError } from './InlineError'
 import { PlayerSearch, SITE_NAMES, type OpenGame } from './PlayerSearch'
 
-const SITES: Site[] = ['chess.com']
+const SITES: Site[] = ['chess.com', 'lichess']
 const TABS = [...SITES, 'pgn'] as const
 
 export type StartRoute = Exclude<Route, { view: 'review' }>
