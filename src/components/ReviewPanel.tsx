@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import { summarize, type ReviewedMove } from '../engine/classifier'
 import { findHamartia } from '../engine/hamartia'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
+import { useOpening } from '../hooks/useOpening'
 import { describeEnding } from '../lib/ending'
 import type { Game } from '../lib/game'
 import { AccuracyHeader } from './AccuracyHeader'
@@ -33,6 +34,7 @@ export function ReviewPanel(props: Props) {
   const white = useMemo(() => summarize(reviewed, 'w'), [reviewed])
   const black = useMemo(() => summarize(reviewed, 'b'), [reviewed])
   const ending = describeEnding(game)
+  const opening = useOpening(game)
   const hamartia = useMemo(
     () => (status === 'done' ? findHamartia(game, reviewed) : null),
     [game, reviewed, status],
@@ -40,8 +42,8 @@ export function ReviewPanel(props: Props) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-      {(ending || game.timeControl) && (
-        <p className="text-center text-sm text-balance text-muted">
+      {(ending || game.timeControl || opening) && (
+        <div className="text-center text-sm text-balance text-muted">
           {ending && (
             <span className="font-semibold text-ink" data-testid="ending">
               {ending}
@@ -53,7 +55,8 @@ export function ReviewPanel(props: Props) {
               {game.timeControl}
             </span>
           )}
-        </p>
+          {opening && <p data-testid="opening">{opening}</p>}
+        </div>
       )}
       {status === 'analyzing' && (
         <Progress done={reviewed.length} total={game.moves.length} onCancel={props.onCancel} />
