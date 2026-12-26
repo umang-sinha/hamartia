@@ -135,11 +135,6 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
             )}
             {depthPicker}
           </div>
-          {found && games?.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted">
-              No standard games in {archiveLabel(list.month)}. Pick another month.
-            </p>
-          )}
           {found && games && (
             <button
               className="btn-secondary flex items-center justify-center gap-2 text-sm"
@@ -153,6 +148,11 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
                 ? `Show patterns in the last ${report.patterns.count} games`
                 : `Find patterns in the last ${BATCH} games`}
             </button>
+          )}
+          {found && games?.length === 0 && (
+            <p className="py-6 text-center text-sm text-balance text-muted">
+              No standard games in {archiveLabel(list.month)}. Pick another month.
+            </p>
           )}
           {found && games && games.length > 0 && (
             <GameList
