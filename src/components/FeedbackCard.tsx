@@ -42,7 +42,8 @@ export function FeedbackCard({ review }: { review: ReviewedMove | null }) {
         <div className="text-sm">
           {!playedBest && (
             <p>
-              Best was <strong>{bestLine[0]}</strong> ({formatScore(before)})
+              {classification === 'best' ? 'Engine’s pick:' : 'Best was'}{' '}
+              <strong>{bestLine[0]}</strong> ({formatScore(before)})
             </p>
           )}
           <p className="truncate text-muted" title={numberLine(move.before, bestLine)}>
