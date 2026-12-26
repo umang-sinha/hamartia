@@ -48,6 +48,10 @@
   .field {
     @apply w-full rounded-lg border border-line bg-app px-3 py-2.5 placeholder:text-muted;
   }
+  /* Drawn on the border, so the ring does not crowd what is next to the field. */
+  .field:focus-visible {
+    outline-offset: -1px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
