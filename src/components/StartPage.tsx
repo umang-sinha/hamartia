@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import {
-  archiveLabel,
-  ChessComError,
-  fetchArchives,
-  fetchGames,
-  type ChessComGame,
-} from '../api/chessCom'
+import { archiveLabel, fetchArchives, fetchGames } from '../api/chessCom'
+import { ApiError } from '../api/http'
+import { sideOf, type OnlineGame } from '../api/onlineGame'
 import { About } from './About'
 import { Brand } from './Brand'
 import { Credits } from './Credits'
@@ -100,7 +96,7 @@ function UsernameImport({ searched, depthPicker, onSearched, onLoad }: UsernameI
   const [username, setUsername] = useState('')
   const [archives, setArchives] = useState<string[]>([])
   const [month, setMonth] = useState('')
-  const [games, setGames] = useState<ChessComGame[] | null>(null)
+  const [games, setGames] = useState<OnlineGame[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const request = useRef<AbortController | null>(null)
@@ -119,7 +115,7 @@ function UsernameImport({ searched, depthPicker, onSearched, onLoad }: UsernameI
       await task(controller.signal)
     } catch (e) {
       if (controller.signal.aborted) return
-      setError(e instanceof ChessComError ? e.message : 'Something went wrong loading games.')
+      setError(e instanceof ApiError ? e.message : 'Something went wrong loading games.')
     }
     if (!controller.signal.aborted) setLoading(false)
   }
@@ -143,9 +139,8 @@ function UsernameImport({ searched, depthPicker, onSearched, onLoad }: UsernameI
     })
   }
 
-  function select(game: ChessComGame) {
-    const isBlack = game.black.username.toLowerCase() === username
-    setError(onLoad(game.pgn, isBlack ? 'black' : 'white'))
+  function select(game: OnlineGame) {
+    setError(onLoad(game.pgn, sideOf(game, username) === 'b' ? 'black' : 'white'))
   }
 
   return (
