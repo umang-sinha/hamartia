@@ -1,12 +1,13 @@
 import { Chess } from 'chess.js'
 import { ArrowLeft } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { isError, type ReviewedMove } from '../engine/classifier'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
 import { useLiveEval } from '../hooks/useLiveEval'
 import { findLoss } from '../lib/ending'
 import type { Game } from '../lib/game'
 import { getMaterial } from '../lib/material'
+import type { Route } from '../lib/route'
 import { Brand } from './Brand'
 import { Controls } from './Controls'
 import { EvalBar } from './EvalBar'
@@ -22,13 +23,15 @@ interface ExploreMove {
   fen: string
 }
 
+type ReviewRoute = Extract<Route, { view: 'review' }>
+
 interface Props {
   game: Game
   evaluations: EngineEvaluation[]
   reviewed: ReviewedMove[]
   status: 'idle' | 'analyzing' | 'done'
-  /** Shown at the bottom of the board when the review opens. */
-  side: 'white' | 'black'
+  /** Where the review opens: the move, and the color at the bottom of the board. */
+  link: ReviewRoute
   depth: number
   showArrow: boolean
   onDepthChange: (depth: number) => void
@@ -36,13 +39,15 @@ interface Props {
   onAnalyze: () => void
   onCancel: () => void
   onBack: () => void
+  /** Reports what is on the board, a moment after it stops changing. */
+  onMoved: (link: ReviewRoute) => void
   onError: (message: string) => void
 }
 
 /** The board and everything beside it, for one game. */
 export function GameReview({ game, evaluations, reviewed, showArrow, ...props }: Props) {
-  const [ply, setPly] = useState(0)
-  const [orientation, setOrientation] = useState(props.side)
+  const [ply, setPly] = useState(Math.min(props.link.ply, game.moves.length))
+  const [orientation, setOrientation] = useState(props.link.side)
   /** Moves tried from the current game position; empty when following the game. */
   const [explored, setExplored] = useState<ExploreMove[]>([])
 
@@ -62,6 +67,14 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+
+  const link: ReviewRoute = { ...props.link, side: orientation, ply }
+  const reportMove = useEffectEvent(() => props.onMoved(link))
+  useEffect(() => {
+    // Browsers refuse to change the address too often, as a held-down arrow key would.
+    const timer = setTimeout(reportMove, 300)
+    return () => clearTimeout(timer)
+  }, [ply, orientation])
 
   const goTo = useCallback(
     (target: number) => {
@@ -153,15 +166,16 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
         className="flex min-h-0 w-full flex-col overflow-hidden rounded-xl bg-panel lg:w-[420px] lg:shrink-0"
       >
         <header className="flex h-13 shrink-0 items-center border-b border-line px-3">
-          <button
-            onClick={props.onBack}
-            className="flex items-center gap-1 rounded px-1 py-1 text-sm text-muted hover:text-ink"
-          >
-            <ArrowLeft className="size-4" aria-hidden /> Games
-          </button>
-          <div className="flex-1 pr-18">
-            <Brand />
+          <div className="flex-1">
+            <button
+              onClick={props.onBack}
+              className="flex items-center gap-1 rounded px-1 py-1 text-sm text-muted hover:text-ink"
+            >
+              <ArrowLeft className="size-4" aria-hidden /> Games
+            </button>
           </div>
+          <Brand />
+          <div className="flex-1" />
         </header>
         <ReviewPanel
           game={game}

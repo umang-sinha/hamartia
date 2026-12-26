@@ -3,8 +3,11 @@ import { analyzePositions } from '../engine/analyzer'
 import { reviewMove, type ReviewedMove } from '../engine/classifier'
 import { isAbortError, type EngineEvaluation } from '../engine/stockfishWorker'
 import type { Game } from '../lib/game'
+import { loadReview, saveReview } from '../lib/savedReviews'
 
 interface ReviewState {
+  /** The text that stands for the game in its link. */
+  id: string | null
   game: Game | null
   /** One per position analyzed so far; index 0 is the starting position. */
   evaluations: EngineEvaluation[]
@@ -13,7 +16,13 @@ interface ReviewState {
   status: 'idle' | 'analyzing' | 'done'
 }
 
-const EMPTY: ReviewState = { game: null, evaluations: [], reviewed: [], status: 'idle' }
+const EMPTY: ReviewState = {
+  id: null,
+  game: null,
+  evaluations: [],
+  reviewed: [],
+  status: 'idle',
+}
 
 /** Owns the loaded game and its full-game engine analysis. */
 export function useGameReview(onError: (message: string) => void) {
@@ -27,15 +36,15 @@ export function useGameReview(onError: (message: string) => void) {
   }, [])
 
   const analyze = useCallback(
-    async (game: Game, depth: number) => {
+    async (id: string, game: Game, depth: number) => {
       running.current?.abort()
       const controller = new AbortController()
       running.current = controller
-      setState({ game, evaluations: [], reviewed: [], status: 'analyzing' })
+      setState({ id, game, evaluations: [], reviewed: [], status: 'analyzing' })
 
       let previous: EngineEvaluation | null = null
       try {
-        await analyzePositions(game.fens, {
+        const evaluations = await analyzePositions(game.fens, {
           depth,
           signal: controller.signal,
           endsInDraw: game.endsInDraw,
@@ -49,6 +58,7 @@ export function useGameReview(onError: (message: string) => void) {
             }))
           },
         })
+        saveReview(id, depth, evaluations)
         setState((s) => ({ ...s, status: 'done' }))
       } catch (error) {
         if (isAbortError(error)) return
@@ -59,6 +69,23 @@ export function useGameReview(onError: (message: string) => void) {
     [onError],
   )
 
+  /** Shows a game, with its earlier review if this browser tab still has one. */
+  const open = useCallback(
+    (id: string, game: Game, depth: number) => {
+      const saved = loadReview(id, depth, game.fens.length)
+      if (!saved) return void analyze(id, game, depth)
+      running.current?.abort()
+      setState({
+        id,
+        game,
+        evaluations: saved,
+        reviewed: game.moves.map((move, i) => reviewMove(move, saved[i], saved[i + 1])),
+        status: 'done',
+      })
+    },
+    [analyze],
+  )
+
   const clear = useCallback(() => {
     cancel()
     setState(EMPTY)
@@ -66,5 +93,5 @@ export function useGameReview(onError: (message: string) => void) {
 
   useEffect(() => () => running.current?.abort(), [])
 
-  return { ...state, analyze, cancel, clear }
+  return { ...state, open, analyze, cancel, clear }
 }
