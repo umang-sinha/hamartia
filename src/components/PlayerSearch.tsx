@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode } from 'react'
 import { archiveLabel } from '../api/chessCom'
 import { sideOf, type OnlineGame } from '../api/onlineGame'
@@ -114,17 +114,23 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
             {found && months.length > 0 && (
               <label>
                 <span className="mb-1.5 block text-sm text-muted">Month</span>
-                <select
-                  className="field h-10 py-0"
-                  value={list.month}
-                  onChange={(e) => list.selectMonth(e.target.value)}
-                >
-                  {months.map((url) => (
-                    <option key={url} value={url}>
-                      {archiveLabel(url)}
-                    </option>
-                  ))}
-                </select>
+                <span className="relative block">
+                  <select
+                    className="field h-10 appearance-none py-0 pr-9 sm:text-sm"
+                    value={list.month}
+                    onChange={(e) => list.selectMonth(e.target.value)}
+                  >
+                    {months.map((url) => (
+                      <option key={url} value={url}>
+                        {archiveLabel(url)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-muted"
+                    aria-hidden
+                  />
+                </span>
               </label>
             )}
             {depthPicker}
