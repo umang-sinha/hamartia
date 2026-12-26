@@ -1,6 +1,7 @@
 {
   "name": "hamartia",
   "description": "Chess game review that runs entirely in the browser",
+  "license": "GPL-3.0-only",
   "private": true,
   "version": "0.1.0",
   "type": "module",
