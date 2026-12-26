@@ -1,5 +1,39 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { parseGame } from './game'
 import { formatTimeControl } from './timeControl'
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+
+describe('parseGame', () => {
+  it('reads Chess.com PGN with clocks and ratings', () => {
+    const game = parseGame(
+      '[White "Ann"]\n[Black "Bo"]\n[WhiteElo "1500"]\n[BlackElo "?"]\n[Result "1-0"]\n\n' +
+        '1. e4 {[%clk 0:03:00]} 1... e5 {[%clk 0:02:59.9]} 2. Nf3 {[%clk 0:02:58]} 1-0',
+    )
+    expect(game.white).toEqual({ name: 'Ann', rating: '1500' })
+    expect(game.black).toEqual({ name: 'Bo', rating: null })
+    expect(game.moves.map((m) => m.uci)).toEqual(['e2e4', 'e7e5', 'g1f3'])
+    expect(game.fens).toHaveLength(4)
+    expect(game.fens[0]).toBe(START)
+  })
+
+  it('uses engine notation for promotions and castling', () => {
+    const fen = '4k3/P7/8/8/8/8/8/4K2R w K - 0 1'
+    const { moves } = parseGame(`[SetUp "1"]\n[FEN "${fen}"]\n\n1. O-O Kd7 2. a8=N *`)
+    expect(moves.map((m) => m.uci)).toEqual(['e1g1', 'e8d7', 'a7a8n'])
+  })
+
+  it('detects draws by repetition', () => {
+    expect(parseGame('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 1/2-1/2').endsInDraw).toBe(true)
+  })
+
+  it('explains bad input', () => {
+    expect(() => parseGame('  ')).toThrow('Paste a PGN')
+    expect(() => parseGame('1. e4 e5 2. Ke3')).toThrow('"Ke3" is not a legal move')
+    expect(() => parseGame('[White "a"]\n\n*')).toThrow('no moves')
+    expect(() => parseGame('{{{ [')).toThrow('Invalid PGN')
+  })
+})
 
 it('formats Chess.com values', () => {
   expect(formatTimeControl('180')).toBe('3 min')

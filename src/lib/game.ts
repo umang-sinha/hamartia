@@ -1,0 +1,82 @@
+import { Chess } from 'chess.js'
+import { readEnding, type EndReason } from './ending'
+import { describeTimeControl } from './timeControl'
+
+export interface GameMove {
+  san: string
+  uci: string
+  from: string
+  to: string
+  color: 'w' | 'b'
+  moveNumber: number
+  /** FEN before the move. */
+  before: string
+  /** FEN after the move. */
+  after: string
+}
+
+export interface Player {
+  name: string
+  rating: string | null
+}
+
+export interface Game {
+  white: Player
+  black: Player
+  /** `1-0`, `0-1`, `1/2-1/2`, or `*` when unknown. */
+  result: string
+  /** Null when neither the PGN nor the final position gives a reason. */
+  endReason: EndReason | null
+  /** `10 min Rapid`; null when the PGN has no usable time control. */
+  timeControl: string | null
+  moves: GameMove[]
+  /** Positions by ply; index 0 is the starting position. */
+  fens: string[]
+  /** Drawn by repetition or the 50-move rule, which the last FEN alone cannot show. */
+  endsInDraw: boolean
+}
+
+export class PgnError extends Error {}
+
+const known = (value: string | undefined) => (value && !/^[?\-0]*$/.test(value) ? value : null)
+
+export function parseGame(pgn: string): Game {
+  const text = pgn.replace(/^\uFEFF/, '').trim()
+  if (!text) throw new PgnError('Paste a PGN first.')
+
+  const chess = new Chess()
+  try {
+    chess.loadPgn(text)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    const badMove = /^Invalid move in PGN: (.+)$/.exec(message)
+    throw new PgnError(
+      badMove
+        ? `Invalid PGN: "${badMove[1]}" is not a legal move there.`
+        : 'Invalid PGN: the text could not be read as a chess game.',
+    )
+  }
+
+  const history = chess.history({ verbose: true })
+  if (history.length === 0) throw new PgnError('This PGN has no moves to review.')
+
+  const headers = chess.getHeaders()
+  return {
+    white: { name: known(headers.White) ?? 'White', rating: known(headers.WhiteElo) },
+    black: { name: known(headers.Black) ?? 'Black', rating: known(headers.BlackElo) },
+    ...readEnding(chess),
+    timeControl: describeTimeControl(headers.TimeControl, headers.Site),
+    moves: history.map((m) => ({
+      san: m.san,
+      uci: m.lan,
+      from: m.from,
+      to: m.to,
+      color: m.color,
+      moveNumber: Number(m.before.split(' ')[5]),
+      before: m.before,
+      after: m.after,
+    })),
+    fens: [history[0].before, ...history.map((m) => m.after)],
+    endsInDraw: chess.isThreefoldRepetition() || chess.isDrawByFiftyMoves(),
+  }
+}

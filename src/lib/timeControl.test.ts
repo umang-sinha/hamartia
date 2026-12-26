@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseGame } from './game'
 import { describeTimeControl } from './timeControl'
 
 describe('describeTimeControl', () => {
@@ -39,4 +40,10 @@ describe('describeTimeControl', () => {
     expect(describeTimeControl('?', 'Chess.com')).toBeNull()
     expect(describeTimeControl('40/7200:3600', 'Oslo NOR')).toBeNull()
   })
+})
+
+it('reads the time control from a PGN', () => {
+  const pgn = '[Site "Chess.com"]\n[TimeControl "600"]\n\n1. e4 e5 *'
+  expect(parseGame(pgn)).toMatchObject({ timeControl: '10 min Rapid' })
+  expect(parseGame('1. e4 e5')).toMatchObject({ timeControl: null })
 })
