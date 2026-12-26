@@ -17,7 +17,7 @@ export function PatternsReport({ progress, patterns, onAddMore, onCancel, onBack
   return (
     <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1" data-testid="patterns">
       <button
-        className="flex items-center gap-1 rounded py-1 text-sm text-muted hover:text-ink"
+        className="-ml-0.5 flex items-center gap-1 rounded py-1 text-sm text-muted hover:text-ink"
         onClick={onBack}
       >
         <ArrowLeft className="size-4" aria-hidden /> Back to games

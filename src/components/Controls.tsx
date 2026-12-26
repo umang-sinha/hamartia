@@ -39,7 +39,7 @@ export function Controls(props: Props) {
     </button>
   )
   return (
-    <div className="flex gap-1.5 border-t border-line p-3">
+    <div className="flex gap-1.5 border-t border-line px-4 py-3">
       {button(ChevronFirst, 'First move (↑)', props.onFirst, { disabled: !props.canGoBack })}
       {button(ChevronLeft, 'Previous move (←)', props.onPrevious, { disabled: !props.canGoBack })}
       {button(ChevronRight, 'Next move (→)', props.onNext, { disabled: !props.canGoForward })}

@@ -170,7 +170,7 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
           <div className="flex-1">
             <button
               onClick={props.onBack}
-              className="flex items-center gap-1 rounded px-1 py-1 text-sm text-muted hover:text-ink"
+              className="-ml-0.5 flex items-center gap-1 rounded px-1 py-1 text-sm text-muted hover:text-ink"
             >
               <ArrowLeft className="size-4" aria-hidden /> Games
             </button>
