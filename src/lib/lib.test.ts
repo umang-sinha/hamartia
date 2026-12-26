@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { archiveLabel } from '../api/chessCom'
 import { numberLine, parseGame, pvToSan } from './game'
 import { describePieces, getMaterial } from './material'
 import { formatTimeControl } from './timeControl'
@@ -58,4 +59,5 @@ it('formats Chess.com values', () => {
   expect(formatTimeControl('180+2')).toBe('3 | 2')
   expect(formatTimeControl('30')).toBe('30 sec')
   expect(formatTimeControl('1/86400')).toBe('1 day')
+  expect(archiveLabel('https://api.chess.com/pub/player/x/games/2024/01')).toBe('January 2024')
 })

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { endReason, type ChessComGame } from '../api/chessCom'
 import { describeEnding, findLoss } from './ending'
 import { parseGame } from './game'
 
@@ -99,5 +100,30 @@ describe('findLoss', () => {
     expect(loss('1/2-1/2', 'Time forfeit')).toBeNull()
     expect(loss('*', 'Unterminated')).toBeNull()
     expect(loss('1-0', '?')).toBeNull()
+  })
+})
+
+describe('endReason', () => {
+  const played = (white: string, black: string) =>
+    ({ white: { result: white }, black: { result: black } }) as ChessComGame
+
+  it.each([
+    ['win', 'checkmated', 'checkmate'],
+    ['win', 'resigned', 'resignation'],
+    ['timeout', 'win', 'timeout'],
+    ['abandoned', 'win', 'abandonment'],
+    ['agreed', 'agreed', 'agreement'],
+    ['repetition', 'repetition', 'repetition'],
+    ['stalemate', 'stalemate', 'stalemate'],
+    ['insufficient', 'insufficient', 'insufficient material'],
+    ['50move', '50move', '50-move rule'],
+    ['timevsinsufficient', 'timevsinsufficient', 'timeout vs insufficient material'],
+  ])('reads Chess.com result codes %s / %s', (white, black, expected) => {
+    expect(endReason(played(white, black))).toBe(expected)
+  })
+
+  it('returns null for a code it does not know', () => {
+    expect(endReason(played('win', 'lose'))).toBeNull()
+    expect(endReason(played('win', 'constructor'))).toBeNull()
   })
 })
