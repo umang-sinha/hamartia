@@ -100,7 +100,7 @@ function PgnImport({ depthPicker, onOpen }: { depthPicker: ReactNode; onOpen: Op
       }}
     >
       <textarea
-        className="field min-h-48 flex-1 resize-none font-mono text-sm"
+        className="field min-h-36 flex-1 resize-none font-mono sm:text-sm"
         value={pgn}
         onChange={(e) => setPgn(e.target.value)}
         placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6"
