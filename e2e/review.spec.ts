@@ -1,0 +1,55 @@
+import { expect, fakeInternet, gameList, reviewGame, test } from './app'
+
+test.beforeEach(async ({ page }) => reviewGame(page))
+
+test('finds the move that lost the game', async ({ page }) => {
+  await expect(page.getByTestId('ending')).toHaveText('Ann won by checkmate')
+  await expect(page.getByTestId('hamartia')).toContainText('Hamartia: 3... Nf6')
+  await page.getByTestId('hamartia').click()
+  await expect(page.getByTestId('feedback')).toContainText('Nf6 is a blunder')
+  await expect(page.getByTestId('move-badge').getByRole('img', { name: 'Blunder' })).toBeVisible()
+  await page.getByRole('button', { name: /Last move/ }).click()
+  await expect(page.getByTestId('king-badge')).toBeVisible()
+})
+
+test('keeps the finished review through reload, Back and Forward', async ({ page }) => {
+  const accuracy = await page.getByTestId('accuracy').innerText()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/\/white\/2$/)
+  await page.reload()
+  // Without a new analysis, so well before Stockfish could have finished one.
+  await expect(page.getByTestId('progress')).toHaveCount(0)
+  await expect(page.getByTestId('accuracy')).toHaveText(accuracy, { useInnerText: true })
+  await page.goBack()
+  await expect(gameList(page)).toBeVisible()
+  await page.goForward()
+  await expect(page.locator('[aria-current=step]')).toHaveText('e5')
+})
+
+test('opens a shared link at the same move', async ({ page, browser }) => {
+  await page.getByTestId('hamartia').click()
+  await expect(page).toHaveURL(/\/6$/)
+  const friend = await browser.newContext()
+  await fakeInternet(friend)
+  const theirs = await friend.newPage()
+  await theirs.goto(page.url())
+  await expect(theirs.locator('[aria-current=step]')).toHaveText('Nf6')
+  await friend.close()
+})
+
+test('explores another move and returns', async ({ page }) => {
+  await page.locator('[data-square=g1]').dragTo(page.locator('[data-square=f3]'), { steps: 10 })
+  await expect(page.getByTestId('explore')).toContainText('1. Nf3')
+  await page.getByRole('button', { name: 'Return to Game' }).click()
+  await expect(page.getByTestId('explore')).toHaveCount(0)
+})
+
+test('fits the screen', async ({ page }) => {
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(await overflow()).toBe(0)
+  await page.goBack()
+  await expect(gameList(page)).toBeVisible()
+  expect(await overflow()).toBe(0)
+})
