@@ -47,6 +47,11 @@ test('reports what recent games have in common', async ({ page }) => {
   await expect(page.getByTestId('patterns')).toContainText('Last 2 games: 0 won, 0 drawn, 2 lost', {
     timeout: 45_000,
   })
+  await expect(page.getByTestId('overview')).toContainText(/Average accuracy\s*\d+\.\d%/)
+  await page.getByRole('button', { name: '3... Nf6 vs Ann' }).click()
+  await expect(page.locator('[aria-current=step]')).toHaveText('Nf6')
+  await page.goBack()
+  await expect(page.getByTestId('overview')).toBeVisible()
   await page.goBack()
   await expect(gameList(page)).toBeVisible()
 })

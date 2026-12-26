@@ -4,7 +4,13 @@ import { ApiError } from '../api/http'
 import { fetchRecentLichessGames } from '../api/lichess'
 import { sideOf, type OnlineGame } from '../api/onlineGame'
 import { analyzeGames, DEPTHS } from '../engine/analyzer'
-import { findPatterns, type Finding, type PlayedGame } from '../engine/patterns'
+import {
+  findPatterns,
+  summarizeGames,
+  type Finding,
+  type Overview,
+  type PlayedGame,
+} from '../engine/patterns'
 import { isAbortError } from '../engine/stockfishWorker'
 import { parseGame, PgnError } from '../lib/game'
 import type { Site } from '../lib/route'
@@ -17,6 +23,7 @@ export interface RecentGame extends PlayedGame {
 
 export interface Patterns {
   games: RecentGame[]
+  overview: Overview
   findings: Finding[]
   /** How many of the latest games were asked for; a few may have had no moves. */
   count: number
@@ -83,8 +90,16 @@ export function usePatterns(
         reviewed.current.set(url, { ...game, reviewed: reviews[i] }),
       )
       const games = recent.flatMap(({ url }) => reviewed.current.get(url) ?? [])
-      const findings = findPatterns(games)
-      setState({ progress: null, patterns: { games, findings, count: recent.length, hasMore: recent.length === count } })
+      setState({
+        progress: null,
+        patterns: {
+          games,
+          overview: summarizeGames(games),
+          findings: findPatterns(games),
+          count: recent.length,
+          hasMore: recent.length === count,
+        },
+      })
     } catch (error) {
       if (signal.aborted || isAbortError(error)) return
       setState((s) => ({ ...s, progress: null }))
