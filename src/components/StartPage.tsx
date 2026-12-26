@@ -8,6 +8,7 @@ import {
 } from '../api/chessCom'
 import { About } from './About'
 import { Brand } from './Brand'
+import { Credits } from './Credits'
 import { DepthPicker } from './DepthPicker'
 import { GameList } from './GameList'
 
@@ -71,6 +72,7 @@ export function StartPage({ hidden, depth, onDepthChange, onLoad }: Props) {
           <PgnImport depthPicker={depthPicker} onLoad={onLoad} />
         </div>
       </section>
+      {!searched && <Credits />}
     </div>
   )
 }
