@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { parseGame } from '../lib/game'
 import { terminalEvaluation } from './analyzer'
+import { classify, moveAccuracy, reviewMove, summarize, winProbabilityDrop } from './classifier'
 import { formatBarScore, formatScore, normalizeScore, winProbability } from './score'
 import { parseBestMove, parseInfo } from './uci'
 
@@ -60,6 +62,64 @@ describe('uci', () => {
     expect(parseBestMove('bestmove e2e4 ponder e7e5')).toBe('e2e4')
     expect(parseBestMove('bestmove (none)')).toBeNull()
     expect(parseBestMove('readyok')).toBeUndefined()
+  })
+})
+
+describe('classifier', () => {
+  it('measures the drop from the mover', () => {
+    expect(winProbabilityDrop(60, 45, 'w')).toBe(15)
+    expect(winProbabilityDrop(60, 45, 'b')).toBe(0)
+    expect(winProbabilityDrop(40, 65, 'b')).toBe(25)
+  })
+
+  it.each([
+    [1.5, 'best'],
+    [1.51, 'excellent'],
+    [3.5, 'excellent'],
+    [6.5, 'good'],
+    [12, 'inaccuracy'],
+    [22, 'mistake'],
+    [22.01, 'blunder'],
+  ])('classifies a drop of %d as %s', (drop, expected) => {
+    expect(classify(drop, false)).toBe(expected)
+  })
+
+  it('always calls the engine move best', () => expect(classify(30, true)).toBe('best'))
+
+  it('computes accuracy', () => {
+    expect(moveAccuracy(0)).toBeCloseTo(100, 2)
+    expect(moveAccuracy(10)).toBeCloseTo(63.58, 1)
+    expect(moveAccuracy(100)).toBe(0)
+  })
+
+  it('reviews and summarizes a game', () => {
+    const { moves } = parseGame('1. f3 e5 2. g4 Qh4#')
+    const cp = (value: number, bestMove: string) => ({
+      score: { kind: 'cp', cp: value } as const,
+      bestMove,
+      pv: [bestMove],
+      depth: 1,
+    })
+    const mate = { kind: 'mate', moves: -1, winner: 'b' } as const
+    const evals = [
+      cp(30, 'e2e4'),
+      cp(-50, 'e7e5'),
+      cp(-60, 'b1c3'),
+      { score: mate, bestMove: 'd8h4', pv: ['d8h4'], depth: 1 },
+      terminalEvaluation(moves[3].after)!,
+    ]
+    const reviewed = moves.map((m, i) => reviewMove(m, evals[i], evals[i + 1]))
+    expect(reviewed.map((r) => r.classification)).toEqual([
+      'inaccuracy',
+      'best',
+      'blunder',
+      'best',
+    ])
+    expect(reviewed[0].bestLine).toEqual(['e4'])
+    expect(reviewed[3].deltaW).toBe(0)
+    expect(summarize(reviewed, 'w').counts).toMatchObject({ inaccuracy: 1, blunder: 1, best: 0 })
+    expect(summarize(reviewed, 'b').accuracy).toBeCloseTo(100, 2)
+    expect(summarize([], 'b').accuracy).toBeNull()
   })
 })
 
