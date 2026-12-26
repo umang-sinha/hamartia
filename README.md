@@ -66,8 +66,9 @@ npm run dev
 
 Then open <http://localhost:5173>.
 
-`npm test` runs the tests. `npm run build` writes the finished site to `dist/`, which any
-static host can serve from the root of a domain. Every push to `main` is tested and
+`npm test` runs the unit tests. `npm run test:e2e` tries the finished site in Google Chrome,
+which must be installed, with made-up games. `npm run build` writes the finished site to
+`dist/`, which any static host can serve from the root of a domain. Every push to `main` is tested and
 published to GitHub Pages by [`deploy.yml`](.github/workflows/deploy.yml).
 
 ## Code
@@ -80,7 +81,7 @@ published to GitHub Pages by [`deploy.yml`](.github/workflows/deploy.yml).
 The engine is the "lite" single-threaded build of Stockfish 19. It is a 2 MB download and
 needs no special server headers. `npm install` copies it to `public/stockfish/`.
 
-Issues and pull requests are welcome. Please run `npm test` and `npm run build` first.
+Issues and pull requests are welcome. GitHub runs all tests on every pull request.
 
 ## Why "Hamartia"?
 
