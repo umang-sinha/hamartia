@@ -1,4 +1,6 @@
 import { Chess } from 'chess.js'
+import type { Game } from '../lib/game'
+import { reviewMove, type ReviewedMove } from './classifier'
 import {
   abortError,
   StockfishEngine,
@@ -73,4 +75,49 @@ export async function analyzePositions(fens: string[], options: AnalyzeOptions) 
     signal.removeEventListener('abort', cancel)
     engine.terminate()
   }
+}
+
+const MAX_ENGINES = 4
+
+export interface AnalyzeGamesOptions {
+  depth: number
+  signal: AbortSignal
+  /** Called with the share of positions done, 0-1. */
+  onProgress: (progress: number) => void
+}
+
+/**
+ * Reviews many games, several at a time. Every game stays on one engine from start to end,
+ * so its ratings are the same as in a single review.
+ */
+export async function analyzeGames(
+  games: Game[],
+  { depth, signal, onProgress }: AnalyzeGamesOptions,
+): Promise<ReviewedMove[][]> {
+  const failure = new AbortController()
+  const either = AbortSignal.any([signal, failure.signal])
+  const total = games.reduce((sum, game) => sum + game.fens.length, 0)
+  const reviews: ReviewedMove[][] = []
+  let done = 0
+  let next = 0
+
+  async function work() {
+    while (next < games.length) {
+      const index = next++
+      const { fens, moves, endsInDraw } = games[index]
+      const onPosition = () => onProgress(++done / total)
+      const evaluations = await analyzePositions(fens, { depth, signal: either, endsInDraw, onPosition })
+      reviews[index] = moves.map((move, i) => reviewMove(move, evaluations[i], evaluations[i + 1]))
+    }
+  }
+
+  // Half of the cores, so that the page and the rest of the device stay responsive.
+  const engines = Math.min(MAX_ENGINES, Math.max(1, Math.floor(navigator.hardwareConcurrency / 2)))
+  try {
+    await Promise.all(Array.from({ length: engines }, work))
+  } catch (error) {
+    failure.abort() // One engine failed, so the others have nothing left to work for.
+    throw error
+  }
+  return reviews
 }
