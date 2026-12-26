@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatBarScore, formatScore, normalizeScore, winProbability } from './score'
+import { parseBestMove, parseInfo } from './uci'
 
 describe('score', () => {
   it('normalizes side-to-move scores to White', () => {
@@ -41,5 +42,22 @@ describe('formatBarScore', () => {
     expect(formatBarScore({ kind: 'mate', moves: -2, winner: 'b' })).toBe('M2')
     expect(formatBarScore({ kind: 'mate', moves: 0, winner: 'b' })).toBe('0-1')
     expect(formatBarScore({ kind: 'mate', moves: 0, winner: 'w' })).toBe('1-0')
+  })
+})
+
+describe('uci', () => {
+  it('parses info and bestmove lines', () => {
+    const line =
+      'info depth 12 seldepth 18 multipv 1 score cp 35 nodes 9 nps 9 time 9 pv e7e5 g1f3'
+    expect(parseInfo(line, 'b')).toEqual({
+      depth: 12,
+      score: { kind: 'cp', cp: -35 },
+      pv: ['e7e5', 'g1f3'],
+    })
+    expect(parseInfo('info depth 12 score cp 35 lowerbound pv e7e5', 'w')).toBeNull()
+    expect(parseInfo('info string NNUE evaluation', 'w')).toBeNull()
+    expect(parseBestMove('bestmove e2e4 ponder e7e5')).toBe('e2e4')
+    expect(parseBestMove('bestmove (none)')).toBeNull()
+    expect(parseBestMove('readyok')).toBeUndefined()
   })
 })
