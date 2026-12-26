@@ -41,6 +41,12 @@ export function describeTimeControl(timeControl = '', site = ''): string | null 
   return [formatTimeControl(timeControl), kind].filter(Boolean).join(' ')
 }
 
+/** Seconds each player starts with, or null for daily games and unknown clocks. */
+export function startingClock(timeControl = ''): number | null {
+  const clock = /^(\d+)(\+\d+)?$/.exec(timeControl)
+  return clock && Number(clock[1])
+}
+
 function liveKind(seconds: number, site: string): string | undefined {
   const limits = /lichess\.org/i.test(site)
     ? LICHESS_LIMITS

@@ -61,3 +61,21 @@ it('formats Chess.com values', () => {
   expect(formatTimeControl('1/86400')).toBe('1 day')
   expect(archiveLabel('https://api.chess.com/pub/player/x/games/2024/01')).toBe('January 2024')
 })
+
+describe('clock times', () => {
+  const read = (moves: string, timeControl = '180+2') => {
+    const { startClock, moves: played } = parseGame(`[TimeControl "${timeControl}"]\n\n${moves} *`)
+    return [startClock, ...played.map((m) => m.clockLeft)]
+  }
+
+  it('reads what each player had left', () => {
+    expect(read('1. e4 {[%clk 0:02:59.9]} 1... e5 {[%eval 0.3] [%clk 1:00:01]}')).toEqual([
+      180, 179.9, 3601,
+    ])
+  })
+
+  it('leaves out what the PGN does not say', () => {
+    expect(read('1. e4 {nice} 1... e5 {[%clk 0:01:00]}', '?')).toEqual([null, null, 60])
+    expect(read('1. e4', '1/86400')).toEqual([null, null])
+  })
+})

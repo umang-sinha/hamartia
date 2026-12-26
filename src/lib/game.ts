@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { readEnding, type EndReason } from './ending'
-import { describeTimeControl } from './timeControl'
+import { describeTimeControl, startingClock } from './timeControl'
 
 export interface GameMove {
   san: string
@@ -13,6 +13,8 @@ export interface GameMove {
   before: string
   /** FEN after the move. */
   after: string
+  /** Seconds the player had left after the move; null when the PGN does not say. */
+  clockLeft: number | null
 }
 
 export interface Player {
@@ -29,6 +31,8 @@ export interface Game {
   endReason: EndReason | null
   /** `10 min Rapid`; null when the PGN has no usable time control. */
   timeControl: string | null
+  /** Seconds each player started with; null for daily games and unknown clocks. */
+  startClock: number | null
   moves: GameMove[]
   /** Positions by ply; index 0 is the starting position. */
   fens: string[]
@@ -61,11 +65,13 @@ export function parseGame(pgn: string): Game {
   if (history.length === 0) throw new PgnError('This PGN has no moves to review.')
 
   const headers = chess.getHeaders()
+  const comments = new Map(chess.getComments().map(({ fen, comment }) => [fen, comment]))
   return {
     white: { name: known(headers.White) ?? 'White', rating: known(headers.WhiteElo) },
     black: { name: known(headers.Black) ?? 'Black', rating: known(headers.BlackElo) },
     ...readEnding(chess),
     timeControl: describeTimeControl(headers.TimeControl, headers.Site),
+    startClock: startingClock(headers.TimeControl),
     moves: history.map((m) => ({
       san: m.san,
       uci: m.lan,
@@ -75,10 +81,17 @@ export function parseGame(pgn: string): Game {
       moveNumber: Number(m.before.split(' ')[5]),
       before: m.before,
       after: m.after,
+      clockLeft: readClock(comments.get(m.after)),
     })),
     fens: [history[0].before, ...history.map((m) => m.after)],
     endsInDraw: chess.isThreefoldRepetition() || chess.isDrawByFiftyMoves(),
   }
+}
+
+/** Seconds in a `[%clk 0:02:59.9]` comment. */
+function readClock(comment = ''): number | null {
+  const clock = /\[%clk (\d+):(\d+):([\d.]+)\]/.exec(comment)
+  return clock && Number(clock[1]) * 3600 + Number(clock[2]) * 60 + Number(clock[3])
 }
 
 /** Converts engine moves (UCI) to SAN, stopping at the first one that does not apply. */
