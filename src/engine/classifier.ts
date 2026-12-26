@@ -83,3 +83,5 @@ export function summarize(moves: ReviewedMove[], color: 'w' | 'b'): PlayerSummar
 
 export const isError = (c: Classification) =>
   c === 'inaccuracy' || c === 'mistake' || c === 'blunder'
+
+export const isSerious = (c: Classification) => c === 'mistake' || c === 'blunder'

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import { summarize, type ReviewedMove } from '../engine/classifier'
+import { findHamartia } from '../engine/hamartia'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
 import { describeEnding } from '../lib/ending'
 import type { Game } from '../lib/game'
@@ -7,6 +8,7 @@ import { AccuracyHeader } from './AccuracyHeader'
 import { BreakdownTable } from './BreakdownTable'
 import { DepthPicker } from './DepthPicker'
 import { FeedbackCard } from './FeedbackCard'
+import { HamartiaCard } from './HamartiaCard'
 import { MoveList } from './MoveList'
 
 const AdvantageGraph = lazy(() => import('./AdvantageGraph'))
@@ -31,6 +33,10 @@ export function ReviewPanel(props: Props) {
   const white = useMemo(() => summarize(reviewed, 'w'), [reviewed])
   const black = useMemo(() => summarize(reviewed, 'b'), [reviewed])
   const ending = describeEnding(game)
+  const hamartia = useMemo(
+    () => (status === 'done' ? findHamartia(game, reviewed) : null),
+    [game, reviewed, status],
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -62,6 +68,7 @@ export function ReviewPanel(props: Props) {
       )}
       {status === 'done' && (
         <>
+          {hamartia && <HamartiaCard game={game} hamartia={hamartia} onSelect={onSelect} />}
           <AccuracyHeader game={game} white={white} black={black} />
           <Suspense fallback={<div className="h-24 shrink-0 rounded-lg bg-[#403d39]" />}>
             <AdvantageGraph

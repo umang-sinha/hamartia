@@ -1,5 +1,5 @@
 import { Area, AreaChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { isError, type ReviewedMove } from '../engine/classifier'
+import { isSerious, type ReviewedMove } from '../engine/classifier'
 import { formatScore, winProbability } from '../engine/score'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
 import { CLASSIFICATION_STYLE } from './classificationStyle'
@@ -63,7 +63,7 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
           <ReferenceLine y={50} stroke="#8b8782" strokeWidth={1} />
           <ReferenceLine x={ply} stroke="#81b64c" strokeWidth={2} />
           {reviewed.map((review, i) =>
-            isError(review.classification) && review.classification !== 'inaccuracy' ? (
+            isSerious(review.classification) ? (
               <ReferenceDot
                 key={i}
                 x={i + 1}
