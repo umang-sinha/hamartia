@@ -32,7 +32,7 @@ export default function AdvantageGraph({ evaluations, reviewed, ply, onSelect }:
 
   return (
     <div
-      className="h-24 cursor-pointer overflow-hidden rounded-lg bg-[#403d39]"
+      className="h-24 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-[#403d39]"
       data-testid="graph"
       // Recharts updates its active point a frame after the pointer moves, so a tap
       // would arrive too early. The plot fills this box, so the position is enough.

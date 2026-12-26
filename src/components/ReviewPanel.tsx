@@ -63,7 +63,7 @@ export function ReviewPanel(props: Props) {
       {status === 'done' && (
         <>
           <AccuracyHeader game={game} white={white} black={black} />
-          <Suspense fallback={<div className="h-24 rounded-lg bg-[#403d39]" />}>
+          <Suspense fallback={<div className="h-24 shrink-0 rounded-lg bg-[#403d39]" />}>
             <AdvantageGraph
               evaluations={evaluations}
               reviewed={reviewed}
@@ -74,7 +74,6 @@ export function ReviewPanel(props: Props) {
         </>
       )}
       {explore ?? (status === 'done' && <FeedbackCard review={reviewed[ply - 1] ?? null} />)}
-      {status === 'done' && <BreakdownTable white={white} black={black} />}
       <MoveList
         moves={game.moves}
         reviewed={reviewed}
@@ -82,6 +81,7 @@ export function ReviewPanel(props: Props) {
         result={game.result}
         onSelect={onSelect}
       />
+      {status === 'done' && <BreakdownTable white={white} black={black} />}
     </div>
   )
 }
