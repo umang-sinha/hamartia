@@ -7,7 +7,7 @@ import { useLiveEval } from '../hooks/useLiveEval'
 import { findLoss } from '../lib/ending'
 import type { Game } from '../lib/game'
 import { getMaterial } from '../lib/material'
-import type { Route } from '../lib/route'
+import { formatRoute, type Route } from '../lib/route'
 import { Brand } from './Brand'
 import { Controls } from './Controls'
 import { EvalBar } from './EvalBar'
@@ -15,6 +15,7 @@ import { ExploreCard } from './ExploreCard'
 import { PlayerPlate } from './PlayerPlate'
 import { ReviewBoard } from './ReviewBoard'
 import { ReviewPanel } from './ReviewPanel'
+import { ShareButton } from './ShareButton'
 
 interface ExploreMove {
   san: string
@@ -175,7 +176,12 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
             </button>
           </div>
           <Brand />
-          <div className="flex-1" />
+          <div className="flex flex-1 justify-end">
+            <ShareButton
+              link={() => new URL(formatRoute(link), window.location.href).href}
+              onError={props.onError}
+            />
+          </div>
         </header>
         <ReviewPanel
           game={game}
