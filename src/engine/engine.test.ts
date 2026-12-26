@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { terminalEvaluation } from './analyzer'
 import { formatBarScore, formatScore, normalizeScore, winProbability } from './score'
 import { parseBestMove, parseInfo } from './uci'
 
@@ -59,5 +60,22 @@ describe('uci', () => {
     expect(parseBestMove('bestmove e2e4 ponder e7e5')).toBe('e2e4')
     expect(parseBestMove('bestmove (none)')).toBeNull()
     expect(parseBestMove('readyok')).toBeUndefined()
+  })
+})
+
+describe('terminalEvaluation', () => {
+  it('scores finished positions only', () => {
+    expect(terminalEvaluation('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')?.score).toEqual({
+      kind: 'cp',
+      cp: 0,
+    })
+    expect(terminalEvaluation('7k/6Q1/6K1/8/8/8/8/8 b - - 0 1')?.score).toEqual({
+      kind: 'mate',
+      moves: 0,
+      winner: 'w',
+    })
+    expect(
+      terminalEvaluation('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'),
+    ).toBeNull()
   })
 })
