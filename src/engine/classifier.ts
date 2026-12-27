@@ -36,13 +36,21 @@ export function winProbabilityDrop(before: number, after: number, mover: 'w' | '
 }
 
 export function classify(deltaW: number, playedBestMove: boolean): Classification {
-  if (playedBestMove || deltaW <= 1.5) return 'best'
+  if (playedBestMove) return 'best'
   if (deltaW <= 3.5) return 'excellent'
   if (deltaW <= 6.5) return 'good'
   if (deltaW <= 12) return 'inaccuracy'
   if (deltaW <= 22) return 'mistake'
   return 'blunder'
 }
+
+/** A checkmate that comes as fast as the engine's own is just as good. */
+const matesAsFast = (before: Score, after: Score, player: 'w' | 'b') =>
+  before.kind === 'mate' &&
+  after.kind === 'mate' &&
+  before.winner === player &&
+  after.winner === player &&
+  Math.abs(after.moves) < Math.abs(before.moves)
 
 export function moveAccuracy(deltaW: number): number {
   return clamp(103.1668 * Math.exp(-0.04354 * deltaW) - 3.1669, 0, 100)
@@ -60,7 +68,10 @@ export function reviewMove(
   )
   return {
     move,
-    classification: classify(deltaW, before.bestMove === move.uci),
+    classification: classify(
+      deltaW,
+      before.bestMove === move.uci || matesAsFast(before.score, after.score, move.color),
+    ),
     deltaW,
     accuracy: moveAccuracy(deltaW),
     before: before.score,

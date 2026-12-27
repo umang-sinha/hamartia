@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseGame } from '../lib/game'
 import { terminalEvaluation } from './analyzer'
 import { classify, moveAccuracy, reviewMove, summarize, winProbabilityDrop } from './classifier'
-import { formatBarScore, formatScore, normalizeScore, winProbability } from './score'
+import { formatBarScore, formatScore, normalizeScore, winProbability, type Score } from './score'
 import { parseBestMove, parseInfo } from './uci'
 
 describe('score', () => {
@@ -73,8 +73,7 @@ describe('classifier', () => {
   })
 
   it.each([
-    [1.5, 'best'],
-    [1.51, 'excellent'],
+    [0, 'excellent'],
     [3.5, 'excellent'],
     [6.5, 'good'],
     [12, 'inaccuracy'],
@@ -85,6 +84,24 @@ describe('classifier', () => {
   })
 
   it('always calls the engine move best', () => expect(classify(30, true)).toBe('best'))
+
+  describe('fast checkmates', () => {
+    const rate = (pgn: string, before: Score, after: Score, playedBest = true) => {
+      const move = parseGame(pgn).moves.at(-1)!
+      const best = playedBest ? move.uci : 'a2a3'
+      return reviewMove(
+        move,
+        { score: before, bestMove: best, pv: [best], depth: 15 },
+        { score: after, bestMove: null, pv: [], depth: 15 },
+      ).classification
+    }
+    const quiet = '1. e4 e5 2. Nf3'
+    it('calls a checkmate best that is as fast as the engine’s', () => {
+      const mate = (moves: number): Score => ({ kind: 'mate', moves, winner: 'w' })
+      expect(rate(quiet, mate(4), mate(3), false)).toBe('best')
+      expect(rate(quiet, mate(4), mate(4), false)).toBe('excellent')
+    })
+  })
 
   it('computes accuracy', () => {
     expect(moveAccuracy(0)).toBeCloseTo(100, 2)

@@ -35,8 +35,8 @@ gave away:
 
 | Rating | Winning chance lost |
 | --- | --- |
-| Best | up to 1.5 points, or the move is Stockfish's own choice |
-| Excellent | up to 3.5 |
+| Best | none: the move is Stockfish's own choice, or a checkmate just as fast |
+| Excellent | up to 3.5 points |
 | Good | up to 6.5 |
 | Inaccuracy | up to 12 |
 | Mistake | up to 22 |
