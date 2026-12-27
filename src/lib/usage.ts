@@ -30,6 +30,7 @@ export type UsageEvent =
   | 'patterns-finished'
   | 'try-move'
   | 'share'
+  | 'sounds-off'
 
 /** GoatCounter drops what exceeds four requests a second, and some arrive bunched together. */
 const GAP_MS = 500

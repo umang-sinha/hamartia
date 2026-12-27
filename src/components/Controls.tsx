@@ -5,6 +5,8 @@ import {
   ChevronLast,
   ChevronLeft,
   ChevronRight,
+  Volume2,
+  VolumeX,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -12,12 +14,14 @@ interface Props {
   canGoBack: boolean
   canGoForward: boolean
   showArrow: boolean
+  soundOn: boolean
   onFirst: () => void
   onPrevious: () => void
   onNext: () => void
   onLast: () => void
   onFlip: () => void
   onToggleArrow: () => void
+  onToggleSound: () => void
 }
 
 export function Controls(props: Props) {
@@ -47,6 +51,9 @@ export function Controls(props: Props) {
       {button(ChevronLast, 'Last move (↓)', props.onLast, { disabled: !props.canGoForward })}
       {button(ArrowDownUp, 'Flip board (F)', props.onFlip)}
       {button(ArrowUpRight, 'Show best-move arrow', props.onToggleArrow, { pressed: props.showArrow })}
+      {button(props.soundOn ? Volume2 : VolumeX, 'Move sounds (M)', props.onToggleSound, {
+        pressed: props.soundOn,
+      })}
     </div>
   )
 }

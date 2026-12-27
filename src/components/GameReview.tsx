@@ -4,6 +4,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { isError, type ReviewedMove } from '../engine/classifier'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
 import { useLiveEval } from '../hooks/useLiveEval'
+import { useMoveSounds } from '../hooks/useMoveSounds'
 import { findLoss } from '../lib/ending'
 import type { Game } from '../lib/game'
 import { getMaterial } from '../lib/material'
@@ -57,6 +58,8 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
   const exploring = explored.length > 0
   const fen = exploring ? explored[explored.length - 1].fen : gameFen
   const lastPly = game.moves.length
+  const shownMove = exploring ? explored[explored.length - 1] : game.moves[ply - 1]
+  const [soundOn, toggleSound] = useMoveSounds(fen, shownMove?.san ?? null)
 
   const liveEvaluation = useLiveEval(exploring ? fen : null, props.onError)
   const evaluation = exploring ? liveEvaluation : (evaluations[ply] ?? null)
@@ -103,8 +106,10 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
       ArrowDown: () => goTo(lastPly),
       f: flip,
       F: flip,
+      m: toggleSound,
+      M: toggleSound,
     }
-  }, [previous, next, goTo, lastPly, flip])
+  }, [previous, next, goTo, lastPly, flip, toggleSound])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -154,7 +159,7 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
           <ReviewBoard
             fen={fen}
             orientation={orientation}
-            lastMove={exploring ? explored[explored.length - 1] : (game.moves[ply - 1] ?? null)}
+            lastMove={shownMove ?? null}
             badge={exploring ? null : (review?.classification ?? null)}
             loss={!exploring && ply === lastPly ? loss : null}
             bestMove={bestMove}
@@ -212,12 +217,14 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
           canGoBack={exploring || ply > 0}
           canGoForward={!exploring && ply < lastPly}
           showArrow={showArrow}
+          soundOn={soundOn}
           onFirst={() => goTo(0)}
           onPrevious={previous}
           onNext={next}
           onLast={() => goTo(lastPly)}
           onFlip={flip}
           onToggleArrow={props.onToggleArrow}
+          onToggleSound={toggleSound}
         />
       </section>
     </div>

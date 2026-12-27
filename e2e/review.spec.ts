@@ -77,3 +77,30 @@ test('shows the whole board and the move buttons without scrolling', async ({ pa
     await expect(next).toBeInViewport({ ratio: 1 })
   }
 })
+
+test('plays a sound for each move until switched off', async ({ page }) => {
+  await page.evaluate(() => {
+    const sounds = window as unknown as { played: number }
+    sounds.played = 0
+    const { start } = AudioScheduledSourceNode.prototype
+    AudioScheduledSourceNode.prototype.start = function (...args) {
+      sounds.played++
+      return start.apply(this, args)
+    }
+  })
+  const played = () => page.evaluate(() => (window as unknown as { played: number }).played)
+  const next = page.getByRole('button', { name: /Next move/ })
+  await next.click()
+  await expect.poll(played).toBeGreaterThan(0)
+
+  const toggle = page.getByRole('button', { name: /Move sounds/ })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('m')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  const before = await played()
+  await next.click()
+  await expect(page.locator('[aria-current=step]')).toHaveText('e5')
+  expect(await played()).toBe(before)
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+})
