@@ -87,14 +87,14 @@ describe('usage counts', () => {
     expect(sent()).toEqual([])
   })
 
-  it('stays under four requests a second, the most GoatCounter accepts', async () => {
+  it('stays well under four requests a second, the most GoatCounter accepts', async () => {
     const { count } = await load()
     for (const site of ['chess.com', 'lichess', 'pgn', 'link', 'patterns'] as const) {
       count(`open-game/${site}`)
     }
     vi.advanceTimersByTime(999)
-    expect(requests()).toHaveLength(4)
-    vi.advanceTimersByTime(1000)
+    expect(requests()).toHaveLength(2)
+    vi.advanceTimersByTime(1500)
     expect(requests()).toHaveLength(5)
   })
 

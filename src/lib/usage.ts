@@ -31,8 +31,8 @@ export type UsageEvent =
   | 'try-move'
   | 'share'
 
-/** GoatCounter drops what exceeds four requests a second. */
-const GAP_MS = 300
+/** GoatCounter drops what exceeds four requests a second, and some arrive bunched together. */
+const GAP_MS = 500
 let nextSlot = 0
 
 const counted = new Set<UsageEvent>()
