@@ -21,10 +21,11 @@ interface Props {
   route: Extract<Route, { view: 'games' }> | null
   depthPicker: ReactNode
   onOpen: OpenGame
+  onPastePgn: () => void
 }
 
 /** Finds a player's games on one site, to review one of them or to compare the latest. */
-export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
+export function PlayerSearch({ site, route, depthPicker, onOpen, onPastePgn }: Props) {
   const label = SITE_NAMES[site]
   const [input, setInput] = useState('')
   const list = usePlayerGames(site)
@@ -148,6 +149,19 @@ export function PlayerSearch({ site, route, depthPicker, onOpen }: Props) {
                 ? `Show patterns in the last ${report.patterns.count} games`
                 : `Find patterns in the last ${BATCH} games`}
             </button>
+          )}
+          {/* Chess.com updates its public list of games only now and then. */}
+          {found && games && site === 'chess.com' && list.month === months[0] && (
+            <p className="text-center text-xs text-balance text-muted">
+              Just played? New games can take a while to appear.{' '}
+              <button
+                className="underline underline-offset-2 transition-colors hover:text-ink"
+                onClick={onPastePgn}
+              >
+                Paste its PGN
+              </button>{' '}
+              to review it now.
+            </p>
           )}
           {found && games?.length === 0 && (
             <p className="py-6 text-center text-sm text-balance text-muted">

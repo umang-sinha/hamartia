@@ -23,6 +23,19 @@ test('keeps the patterns button in place in a month without games', async ({ pag
   expect(await button.boundingBox()).toEqual(before)
 })
 
+test('says why a game just played may be missing', async ({ page }) => {
+  await page.goto('/#/chess.com/ann')
+  const hint = page.getByText('Just played?')
+  await expect(hint).toBeVisible()
+  await page.getByLabel('Month').selectOption({ label: 'October 2023' })
+  await expect(page.getByText('No standard games in October 2023')).toBeVisible()
+  await expect(hint).toHaveCount(0) // An old month is complete.
+  await page.getByLabel('Month').selectOption({ index: 0 })
+  await hint.getByRole('button', { name: 'Paste its PGN' }).click()
+  await expect(page.getByRole('tab', { name: 'Paste PGN' })).toBeFocused()
+  await expect(page.getByLabel('PGN', { exact: true })).toBeVisible()
+})
+
 test('loads older Lichess games', async ({ page }) => {
   await page.goto('/')
   await search(page, 'Lichess', 'Cleo')

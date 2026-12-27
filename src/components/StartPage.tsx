@@ -78,6 +78,10 @@ export function StartPage({ hidden, route, depth, onDepthChange, onOpen }: Props
               route={player?.site === site ? player : null}
               depthPicker={depthPicker}
               onOpen={onOpen}
+              onPastePgn={() => {
+                setTab('pgn')
+                document.getElementById('tab-pgn')?.focus()
+              }}
             />,
           ),
         )}
