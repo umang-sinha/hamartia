@@ -42,42 +42,85 @@ export async function evaluatePosition(
   return terminalEvaluation(fen) ?? engine.evaluate(fen, options)
 }
 
+/**
+ * The most positions searched for one evaluation. A few positions would otherwise take as long
+ * as half the game, for hardly any difference in the ratings.
+ */
+const maxNodes = (depth: number) => (depth > DEFAULT_DEPTH ? 1_000_000 : 200_000)
+
+/** Positions an engine takes on at a time. Neighbors go together, as one search helps the next. */
+const BLOCK = 8
+
+/** How many engines to run at once: all cores but one, within reason. */
+export function engineCount(cores: number | undefined): number {
+  return Math.min(4, Math.max(2, (cores ?? 0) - 1))
+}
+
 export interface AnalyzeOptions {
   depth: number
+  /** Engines to share the work between. The evaluations are the same for any number. */
+  engines: number
   signal: AbortSignal
   /** The last position is a draw by rule (repetition, 50 moves) that its FEN alone cannot show. */
   endsInDraw?: boolean
-  /** Called after each position; `index` 0 is the starting position. */
+  /** Called for each position in order; `index` 0 is the starting position. */
   onPosition: (index: number, evaluation: EngineEvaluation) => void
 }
 
-/** Evaluates every position of a game in order. Rejects with an AbortError when cancelled. */
+/** Evaluates every position of a game. Rejects with an AbortError when cancelled. */
 export async function analyzePositions(fens: string[], options: AnalyzeOptions) {
   const { depth, signal, endsInDraw, onPosition } = options
   if (signal.aborted) throw abortError()
-  const engine = new StockfishEngine()
-  const cancel = () => engine.terminate()
-  signal.addEventListener('abort', cancel, { once: true })
-  try {
-    await engine.newGame()
-    const evaluations: EngineEvaluation[] = []
-    for (const [index, fen] of fens.entries()) {
-      const evaluation =
-        endsInDraw && index === fens.length - 1
-          ? drawEvaluation()
-          : await evaluatePosition(engine, fen, { depth })
-      if (signal.aborted) throw abortError()
-      evaluations.push(evaluation)
-      onPosition(index, evaluation)
+  const limits = { depth, nodes: maxNodes(depth) }
+  const running: StockfishEngine[] = []
+  const evaluations: EngineEvaluation[] = []
+  let next = 0
+  let reported = 0
+
+  const start = () => {
+    const engine = new StockfishEngine()
+    running.push(engine)
+    return engine
+  }
+  const stop = () => running.forEach((engine) => engine.terminate())
+
+  async function work(engine: StockfishEngine) {
+    while (next < fens.length) {
+      const from = next
+      next += BLOCK
+      // Forgets the previous block, so that it makes no difference which engine had it.
+      await engine.newGame()
+      for (let i = from; i < Math.min(from + BLOCK, fens.length); i++) {
+        evaluations[i] =
+          endsInDraw && i === fens.length - 1
+            ? drawEvaluation()
+            : await evaluatePosition(engine, fens[i], limits)
+        if (signal.aborted) throw abortError()
+        for (; evaluations[reported]; reported++) onPosition(reported, evaluations[reported])
+      }
     }
+  }
+
+  /** Joins in if it can: a phone may lack the memory for another engine. */
+  async function help() {
+    const engine = start()
+    const ready = await engine.newGame().then(() => true, () => false)
+    if (ready) await work(engine)
+  }
+
+  signal.addEventListener('abort', stop, { once: true })
+  try {
+    // Once the first engine runs, the others find its files in the browser's cache.
+    const first = start()
+    await first.newGame()
+    const helpers = Math.min(options.engines, Math.ceil(fens.length / BLOCK)) - 1
+    await Promise.all([work(first), ...Array.from({ length: helpers }, help)])
     return evaluations
   } finally {
-    signal.removeEventListener('abort', cancel)
-    engine.terminate()
+    signal.removeEventListener('abort', stop)
+    stop()
   }
 }
-
-const MAX_ENGINES = 4
 
 export interface AnalyzeGamesOptions {
   depth: number
@@ -87,8 +130,8 @@ export interface AnalyzeGamesOptions {
 }
 
 /**
- * Reviews many games, several at a time. Every game stays on one engine from start to end,
- * so its ratings are the same as in a single review.
+ * Reviews many games, several at a time. Ratings are the same as in a
+ * single review of the same depth.
  */
 export async function analyzeGames(
   games: Game[],
@@ -106,13 +149,18 @@ export async function analyzeGames(
       const index = next++
       const { fens, moves, endsInDraw } = games[index]
       const onPosition = () => onProgress(++done / total)
-      const evaluations = await analyzePositions(fens, { depth, signal: either, endsInDraw, onPosition })
+      const evaluations = await analyzePositions(fens, {
+        depth,
+        engines: 1,
+        signal: either,
+        endsInDraw,
+        onPosition,
+      })
       reviews[index] = moves.map((move, i) => reviewMove(move, evaluations[i], evaluations[i + 1]))
     }
   }
 
-  // Half of the cores, so that the page and the rest of the device stay responsive.
-  const engines = Math.min(MAX_ENGINES, Math.max(1, Math.floor(navigator.hardwareConcurrency / 2)))
+  const engines = engineCount(navigator.hardwareConcurrency)
   try {
     await Promise.all(Array.from({ length: engines }, work))
   } catch (error) {

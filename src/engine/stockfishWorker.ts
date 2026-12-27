@@ -16,6 +16,8 @@ export interface EngineEvaluation {
 
 export interface EvaluateOptions {
   depth: number
+  /** Ends the search early once this many positions were looked at. */
+  nodes?: number
   signal?: AbortSignal
   /** Called as the search deepens. */
   onUpdate?: (evaluation: EngineEvaluation) => void
@@ -78,7 +80,7 @@ export class StockfishEngine {
     }
   }
 
-  private async search(fen: string, { depth, signal, onUpdate }: EvaluateOptions) {
+  private async search(fen: string, { depth, nodes, signal, onUpdate }: EvaluateOptions) {
     if (signal?.aborted) throw abortError()
     const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w'
     let latest: EngineEvaluation | null = null
@@ -88,7 +90,7 @@ export class StockfishEngine {
     signal?.addEventListener('abort', stop, { once: true })
     try {
       this.send(`position fen ${fen}`)
-      await this.request(`go depth ${depth}`, (line) => {
+      await this.request(`go depth ${depth}${nodes ? ` nodes ${nodes}` : ''}`, (line) => {
         const info = parseInfo(line, turn)
         if (info) {
           latest = { ...info, bestMove: info.pv[0] }

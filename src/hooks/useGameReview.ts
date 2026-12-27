@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { analyzePositions } from '../engine/analyzer'
+import { analyzePositions, engineCount } from '../engine/analyzer'
 import { reviewMove, type ReviewedMove } from '../engine/classifier'
 import { isAbortError, type EngineEvaluation } from '../engine/stockfishWorker'
 import type { Game } from '../lib/game'
@@ -46,6 +46,7 @@ export function useGameReview(onError: (message: string) => void) {
       try {
         const evaluations = await analyzePositions(game.fens, {
           depth,
+          engines: engineCount(navigator.hardwareConcurrency),
           signal: controller.signal,
           endsInDraw: game.endsInDraw,
           onPosition: (index, evaluation) => {
