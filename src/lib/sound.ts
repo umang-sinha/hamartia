@@ -1,56 +1,63 @@
-export type Sound = 'move' | 'capture' | 'check'
+import capture from '../assets/sounds/capture.wav'
+import check from '../assets/sounds/check.mp3'
+import checkmate from '../assets/sounds/checkmate.mp3'
+import move1 from '../assets/sounds/move-1.wav'
+import move2 from '../assets/sounds/move-2.wav'
+
+export type Sound = 'move' | 'capture' | 'check' | 'checkmate'
+
+/** Recordings of each sound. They take turns, as no two moves on a real board sound the same. */
+const FILES: Record<Sound, string[]> = {
+  move: [move1, move2],
+  capture: [capture],
+  check: [check],
+  checkmate: [checkmate],
+}
 
 export function soundOf(san: string): Sound {
-  if (/[+#]$/.test(san)) return 'check'
+  if (san.endsWith('#')) return 'checkmate'
+  if (san.endsWith('+')) return 'check'
   return san.includes('x') ? 'capture' : 'move'
 }
 
 let context: AudioContext | null = null
+let turn = 0
+/** The volume of the sound now playing. */
+let playing: GainNode | null = null
+const loaded = new Map<string, Promise<AudioBuffer>>()
 
-/** Plays a knock of wood on wood, made on the spot, so there are no sound files to load. */
-export function playSound(sound: Sound): void {
+export async function playSound(sound: Sound): Promise<void> {
   try {
-    context ??= new AudioContext()
+    const audio = (context ??= new AudioContext())
     // Browsers hold sound back until the first click or key press.
-    if (context.state === 'suspended') void context.resume().catch(() => {})
-    const now = context.currentTime
-    if (sound === 'capture') {
-      knock(context, now, 260, 0.5)
-      knock(context, now + 0.045, 190, 0.6)
-    } else {
-      knock(context, now, 210, 0.5)
-    }
-    if (sound === 'check') tone(context, now + 0.05, 660, 0.12, 0.16)
+    if (audio.state === 'suspended') void audio.resume().catch(() => {})
+    const files = FILES[sound]
+    const buffer = await load(audio, files[turn++ % files.length])
+    stopSound()
+    playing = new GainNode(audio)
+    const source = new AudioBufferSourceNode(audio, { buffer })
+    source.connect(playing).connect(audio.destination)
+    source.start()
   } catch {
-    // No sound on this device.
+    // No sound on this device, or no connection to load it. The next move tries again.
   }
 }
 
-/** A short low tone that drops in pitch, with a click of noise on top. */
-function knock(audio: BaseAudioContext, at: number, pitch: number, volume: number) {
-  const body = tone(audio, at, pitch, volume, 0.07)
-  body.frequency.exponentialRampToValueAtTime(pitch / 2, at + 0.07)
-
-  const length = Math.ceil(audio.sampleRate * 0.02)
-  const buffer = audio.createBuffer(1, length, audio.sampleRate)
-  const samples = buffer.getChannelData(0)
-  for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3
-  const click = new AudioBufferSourceNode(audio, { buffer })
-  const filter = new BiquadFilterNode(audio, { type: 'bandpass', frequency: 1800, Q: 0.8 })
-  click.connect(filter).connect(new GainNode(audio, { gain: volume * 0.7 })).connect(audio.destination)
-  click.start(at)
+/** Fades out quickly, so a long sound does not ring on into the next move. */
+export function stopSound(): void {
+  if (context) playing?.gain.setTargetAtTime(0, context.currentTime, 0.03)
 }
 
-function tone(audio: BaseAudioContext, at: number, pitch: number, volume: number, length: number) {
-  const source = new OscillatorNode(audio, { frequency: pitch })
-  source.frequency.setValueAtTime(pitch, at)
-  const gain = new GainNode(audio, { gain: 0 })
-  gain.gain.setValueAtTime(volume, at)
-  gain.gain.exponentialRampToValueAtTime(0.001, at + length)
-  source.connect(gain).connect(audio.destination)
-  source.start(at)
-  source.stop(at + length)
-  return source
+function load(audio: AudioContext, file: string): Promise<AudioBuffer> {
+  let buffer = loaded.get(file)
+  if (!buffer) {
+    buffer = fetch(file)
+      .then((response) => response.arrayBuffer())
+      .then((data) => audio.decodeAudioData(data))
+    buffer.catch(() => loaded.delete(file))
+    loaded.set(file, buffer)
+  }
+  return buffer
 }
 
 const KEY = 'hamartia:sound'

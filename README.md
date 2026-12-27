@@ -88,6 +88,9 @@ Hamartia is free software under the [GNU General Public License v3.0](LICENSE). 
 [Stockfish.js](https://github.com/nmrugg/stockfish.js), a browser build of
 [Stockfish](https://stockfishchess.org) under the same license. Opening names come from the
 public-domain [chess-openings](https://github.com/lichess-org/chess-openings) list. The chess
-pieces are Merida by Armando Hernandez Marroquin, under the GPL v2 or later.
+pieces are Merida by Armando Hernandez Marroquin, under the GPL v2 or later. The sounds
+are made from public-domain recordings: [chess pieces](https://freesound.org/s/733927/) by
+JJTaynos, a [bell](https://freesound.org/s/452379/) by steffcaffrey and a
+[gong](https://freesound.org/s/369428/) by cabled_mess.
 
 Not affiliated with Chess.com or Lichess.

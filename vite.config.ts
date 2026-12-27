@@ -27,7 +27,7 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true,
-        globPatterns: ['**/*.{html,js,css,svg,json}', 'favicon-48.png'],
+        globPatterns: ['**/*.{html,js,css,svg,json,wav,mp3}', 'favicon-48.png'],
         globIgnores: ['stockfish/**'],
         // Addresses of files are not pages of the app.
         navigateFallbackDenylist: [/\.\w+$/],

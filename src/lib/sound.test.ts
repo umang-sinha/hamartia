@@ -9,7 +9,8 @@ it.each([
   ['e8=Q', 'move'],
   ['exd5', 'capture'],
   ['Bb5+', 'check'],
-  ['Qxf7#', 'check'],
+  ['Bxb5+', 'check'],
+  ['Qxf7#', 'checkmate'],
 ] as const)('gives %s the sound of a %s', (san, sound) => expect(soundOf(san)).toBe(sound))
 
 it('is on until switched off, and remembers that', () => {

@@ -82,8 +82,8 @@ test('plays a sound for each move until switched off', async ({ page }) => {
   await page.evaluate(() => {
     const sounds = window as unknown as { played: number }
     sounds.played = 0
-    const { start } = AudioScheduledSourceNode.prototype
-    AudioScheduledSourceNode.prototype.start = function (...args) {
+    const { start } = AudioBufferSourceNode.prototype
+    AudioBufferSourceNode.prototype.start = function (...args) {
       sounds.played++
       return start.apply(this, args)
     }
