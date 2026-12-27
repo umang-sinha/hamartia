@@ -7,10 +7,10 @@ PGN, and Stockfish rates every move on your own device. No account, and nothing 
 
 **Try it at [hamartia.umangsinha.in](https://hamartia.umangsinha.in)**
 
-![A reviewed game. White's bishop move is marked as a blunder, an arrow shows the better move, and a panel shows both players' accuracy, a graph of who was ahead, and the list of moves.](docs/screenshot.png)
+![A reviewed game. White's rook move is marked as a blunder, an arrow shows the better move, and a panel shows both players' accuracy, a graph of who was ahead, and the list of moves.](docs/screenshot.png)
 
-*Game 23 of the 1892 World Championship. Chigorin is a piece up, moves the bishop that
-guards h2, and loses the match.*
+*The last game of the 2024 World Championship. Ding Liren is heading for a draw, offers a
+rook trade, and loses the title to Gukesh.*
 
 ## What it does
 
