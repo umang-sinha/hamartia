@@ -53,3 +53,24 @@ test('fits the screen', async ({ page }) => {
   await expect(gameList(page)).toBeVisible()
   expect(await overflow()).toBe(0)
 })
+
+test('shows the whole board and the move buttons without scrolling', async ({ page, isMobile }) => {
+  const sizes = isMobile
+    ? [[390, 844], [360, 640], [844, 390], [768, 1024]]
+    : [[1280, 720]]
+  const board = page.getByTestId('board')
+  const next = page.getByRole('button', { name: /Next move/ })
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(board).toBeInViewport({ ratio: 1 })
+    await expect(next).toBeInViewport({ ratio: 1 })
+    // Beside the board on a wide screen, below it on a phone, and never on top of it.
+    const [b, n] = [(await board.boundingBox())!, (await next.boundingBox())!]
+    expect(n.y >= b.y + b.height || n.x >= b.x + b.width).toBe(true)
+    // The review below can be read to its end, with the buttons still there.
+    await page.getByTestId('breakdown').getByText('Blunder').scrollIntoViewIfNeeded()
+    await page.getByTestId('breakdown').getByText('Blunder').click()
+    await expect(next).toBeInViewport({ ratio: 1 })
+  }
+})

@@ -39,7 +39,8 @@ export function Controls(props: Props) {
     </button>
   )
   return (
-    <div className="flex gap-1.5 border-t border-line px-4 py-3">
+    // Below the panel on a wide screen. Otherwise fixed, to be in reach wherever one scrolls.
+    <div className="flex gap-1.5 border-t border-line bg-panel px-4 py-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:px-6 sm:max-lg:px-8">
       {button(ChevronFirst, 'First move (↑)', props.onFirst, { disabled: !props.canGoBack })}
       {button(ChevronLeft, 'Previous move (←)', props.onPrevious, { disabled: !props.canGoBack })}
       {button(ChevronRight, 'Next move (→)', props.onNext, { disabled: !props.canGoForward })}
