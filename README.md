@@ -79,7 +79,9 @@ published to GitHub Pages by [`deploy.yml`](.github/workflows/deploy.yml).
 - `src/hooks/`, `src/components/`: user interface
 
 The engine is the "lite" single-threaded build of Stockfish 19. It is a 2 MB download and
-needs no special server headers. `npm install` copies it to `public/stockfish/`.
+needs no special server headers. `npm install` copies it to `public/stockfish/`. Up to four
+engines share the work on a game. Phones start with the "Fast" analysis depth, computers
+with "Balanced".
 
 Issues and pull requests are welcome. GitHub runs all tests on every pull request.
 
