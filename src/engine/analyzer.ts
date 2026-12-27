@@ -1,6 +1,8 @@
 import { Chess } from 'chess.js'
-import type { Game } from '../lib/game'
-import { reviewMove, type ReviewedMove } from './classifier'
+import type { Game, GameMove } from '../lib/game'
+import { mayBeSpecial, reviewMove, SPECIAL_GAP, winProbabilityDrop, type ReviewedMove } from './classifier'
+import { isObvious } from './sacrifice'
+import { winProbability } from './score'
 import {
   abortError,
   StockfishEngine,
@@ -50,6 +52,9 @@ export async function evaluatePosition(
  */
 const maxNodes = (depth: number) => (depth > DEFAULT_DEPTH ? 1_000_000 : 200_000)
 
+/** Enough to see whether a second-best move deserves a full search. */
+const GLANCE_NODES = 20_000
+
 /** Positions an engine takes on at a time. Neighbors go together, as one search helps the next. */
 const BLOCK = 8
 
@@ -65,13 +70,15 @@ export interface AnalyzeOptions {
   signal: AbortSignal
   /** The last position is a draw by rule (repetition, 50 moves) that its FEN alone cannot show. */
   endsInDraw?: boolean
+  /** The moves of the game. With them, great and brilliant moves can be told from the best. */
+  moves?: GameMove[]
   /** Called for each position in order; `index` 0 is the starting position. */
   onPosition: (index: number, evaluation: EngineEvaluation) => void
 }
 
 /** Evaluates every position of a game. Rejects with an AbortError when cancelled. */
 export async function analyzePositions(fens: string[], options: AnalyzeOptions) {
-  const { depth, signal, endsInDraw, onPosition } = options
+  const { depth, signal, endsInDraw, moves, onPosition } = options
   if (signal.aborted) throw abortError()
   const limits = { depth, nodes: maxNodes(depth) }
   const running: StockfishEngine[] = []
@@ -96,11 +103,27 @@ export async function analyzePositions(fens: string[], options: AnalyzeOptions) 
         evaluations[i] =
           endsInDraw && i === fens.length - 1
             ? drawEvaluation()
-            : await evaluatePosition(engine, fens[i], limits)
+            : await evaluate(engine, i)
         if (signal.aborted) throw abortError()
         for (; evaluations[reported]; reported++) onPosition(reported, evaluations[reported])
       }
     }
+  }
+
+  async function evaluate(engine: StockfishEngine, i: number): Promise<EngineEvaluation> {
+    const best = await evaluatePosition(engine, fens[i], limits)
+    const move = moves?.[i]
+    if (!move || best.bestMove !== move.uci || signal.aborted) return best
+    if (!mayBeSpecial(best.score, move.color) || isObvious(move, moves[i - 1])) return best
+    const searchMoves = new Chess(fens[i])
+      .moves({ verbose: true })
+      .map(({ lan }) => lan)
+      .filter((uci) => uci !== move.uci)
+    const glance = await engine.evaluate(fens[i], { depth, nodes: GLANCE_NODES, searchMoves })
+    const gap = winProbabilityDrop(winProbability(best.score), winProbability(glance.score), move.color)
+    // A smaller gap still matters for a sacrifice, but then a rough score will do.
+    const { score } = gap < SPECIAL_GAP / 2 ? glance : await engine.evaluate(fens[i], { ...limits, searchMoves })
+    return { ...best, secondBest: score }
   }
 
   /** Joins in if it can: a phone may lack the memory for another engine. */
@@ -132,8 +155,8 @@ export interface AnalyzeGamesOptions {
 }
 
 /**
- * Reviews many games, several at a time. Ratings are the same as in a
- * single review of the same depth.
+ * Reviews many games, several at a time. Ratings are the same as in a single review of the same
+ * depth, except that it does not look for great moves and may miss brilliant ones.
  */
 export async function analyzeGames(
   games: Game[],

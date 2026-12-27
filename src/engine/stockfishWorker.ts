@@ -12,12 +12,16 @@ export interface EngineEvaluation {
   /** Principal variation as UCI moves. */
   pv: string[]
   depth: number
+  /** The score without the best move, where that was worth knowing. */
+  secondBest?: Score
 }
 
 export interface EvaluateOptions {
   depth: number
   /** Ends the search early once this many positions were looked at. */
   nodes?: number
+  /** Looks at these moves only, in UCI. */
+  searchMoves?: string[]
   signal?: AbortSignal
   /** Called as the search deepens. */
   onUpdate?: (evaluation: EngineEvaluation) => void
@@ -80,7 +84,7 @@ export class StockfishEngine {
     }
   }
 
-  private async search(fen: string, { depth, nodes, signal, onUpdate }: EvaluateOptions) {
+  private async search(fen: string, { depth, nodes, searchMoves, signal, onUpdate }: EvaluateOptions) {
     if (signal?.aborted) throw abortError()
     const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w'
     let latest: EngineEvaluation | null = null
@@ -90,7 +94,9 @@ export class StockfishEngine {
     signal?.addEventListener('abort', stop, { once: true })
     try {
       this.send(`position fen ${fen}`)
-      await this.request(`go depth ${depth}${nodes ? ` nodes ${nodes}` : ''}`, (line) => {
+      const limits = `depth ${depth}${nodes ? ` nodes ${nodes}` : ''}`
+      const only = searchMoves ? ` searchmoves ${searchMoves.join(' ')}` : ''
+      await this.request(`go ${limits}${only}`, (line) => {
         const info = parseInfo(line, turn)
         if (info) {
           latest = { ...info, bestMove: info.pv[0] }

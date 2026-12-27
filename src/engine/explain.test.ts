@@ -2,7 +2,7 @@ import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { parseGame } from '../lib/game'
 import { reviewMove } from './classifier'
-import { explainError } from './explain'
+import { explainMove } from './explain'
 import type { Score } from './score'
 
 const cp = (cp: number): Score => ({ kind: 'cp', cp })
@@ -24,13 +24,13 @@ function explain(
     const pv = uci(from, line)
     return { score, pv, bestMove: pv[0] ?? null, depth: 15 }
   }
-  return explainError(
+  return explainMove(
     reviewMove(move, evaluation(move.before, best, before), evaluation(move.after, reply, after)),
   )
 }
 const numbered = (fen: string, san: string) => (fen.split(' ')[1] === 'w' ? `1. ${san}` : `1... ${san}`)
 
-describe('explainError', () => {
+describe('explainMove', () => {
   it('sees an allowed checkmate', () => {
     const fen = 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3'
     expect(explain(fen, 'Nf6', ['g6', cp(20)], ['Qxf7#', mate(1)])).toBe('Allows checkmate: Qxf7#.')

@@ -57,6 +57,7 @@ export function useGameReview(onError: (message: string) => void) {
           engines: engineCount(navigator.hardwareConcurrency),
           signal: controller.signal,
           endsInDraw: game.endsInDraw,
+          moves: game.moves,
           onPosition: (index, evaluation) => {
             const review = previous && reviewMove(game.moves[index - 1], previous, evaluation)
             previous = evaluation

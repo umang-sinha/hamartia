@@ -3,6 +3,8 @@ import type { Classification } from '../engine/classifier'
 import { CLASSIFICATION_STYLE } from './classificationStyle'
 
 const GLYPH: Partial<Record<Classification, string>> = {
+  brilliant: '!!',
+  great: '!',
   inaccuracy: '?!',
   mistake: '?',
   blunder: '??',

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { ReviewedMove } from '../engine/classifier'
-import { explainError } from '../engine/explain'
+import { explainMove } from '../engine/explain'
 import { formatScore, type Score } from '../engine/score'
 import { numberLine } from '../lib/game'
 import { ClassificationIcon } from './ClassificationIcon'
@@ -18,7 +18,7 @@ export function ScoreChip({ score }: { score: Score }) {
 }
 
 export function FeedbackCard({ review }: { review: ReviewedMove | null }) {
-  const reason = useMemo(() => review && explainError(review), [review])
+  const reason = useMemo(() => review && explainMove(review), [review])
   if (!review) {
     return (
       <div className="rounded-lg bg-app p-3 text-sm text-muted" data-testid="feedback">
@@ -50,7 +50,7 @@ export function FeedbackCard({ review }: { review: ReviewedMove | null }) {
         <div className="text-sm">
           {!playedBest && (
             <p>
-              {classification === 'best' ? 'Engine’s pick:' : 'Best was'}{' '}
+              {classification === 'best' || classification === 'brilliant' ? 'Engine’s pick:' : 'Best was'}{' '}
               <strong>{bestLine[0]}</strong> ({formatScore(before)})
             </p>
           )}

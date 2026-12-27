@@ -85,21 +85,45 @@ describe('classifier', () => {
 
   it('always calls the engine move best', () => expect(classify(30, true)).toBe('best'))
 
-  describe('fast checkmates', () => {
-    const rate = (pgn: string, before: Score, after: Score, playedBest = true) => {
+  describe('special moves', () => {
+    const cp = (value: number): Score => ({ kind: 'cp', cp: value })
+    const rate = (pgn: string, before: Score, after: Score, secondBest?: Score, playedBest = true) => {
       const move = parseGame(pgn).moves.at(-1)!
       const best = playedBest ? move.uci : 'a2a3'
       return reviewMove(
         move,
-        { score: before, bestMove: best, pv: [best], depth: 15 },
+        { score: before, bestMove: best, pv: [best], depth: 15, secondBest },
         { score: after, bestMove: null, pv: [], depth: 15 },
       ).classification
     }
     const quiet = '1. e4 e5 2. Nf3'
+    const legal = '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5'
+
+    it('calls the only good move great', () => {
+      expect(rate(quiet, cp(50), cp(50), cp(-100))).toBe('great')
+      expect(rate(quiet, cp(50), cp(50), cp(0))).toBe('best')
+      expect(rate(quiet, cp(50), cp(50))).toBe('best')
+    })
+
+    it('does not call a move great that only slows down a loss', () => {
+      expect(rate(quiet, cp(-300), cp(-300), cp(-900))).toBe('best')
+    })
+
+    it('calls a sound sacrifice brilliant', () => {
+      expect(rate(legal, cp(300), cp(300), cp(100))).toBe('brilliant')
+      expect(rate(legal, cp(300), cp(295), undefined, false)).toBe('brilliant')
+    })
+
+    it('does not call a sacrifice brilliant that was not needed or does not work', () => {
+      expect(rate(legal, cp(900), cp(900), cp(800))).toBe('best')
+      expect(rate(legal, cp(-200), cp(-200), cp(-250))).toBe('best')
+      expect(rate(legal, cp(300), cp(100), undefined, false)).toBe('mistake')
+    })
+
     it('calls a checkmate best that is as fast as the engine’s', () => {
       const mate = (moves: number): Score => ({ kind: 'mate', moves, winner: 'w' })
-      expect(rate(quiet, mate(4), mate(3), false)).toBe('best')
-      expect(rate(quiet, mate(4), mate(4), false)).toBe('excellent')
+      expect(rate(quiet, mate(4), mate(3), undefined, false)).toBe('best')
+      expect(rate(quiet, mate(4), mate(4), undefined, false)).toBe('excellent')
     })
   })
 

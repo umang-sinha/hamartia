@@ -18,7 +18,7 @@ rook trade, and loses the title to Gukesh.*
 - **Finds your games.** Enter a Chess.com or Lichess username and pick a game, or paste a
   PGN from any site.
 - **Names the move that lost the game**, or tells you when no single move did.
-- **Rates every move**, from best to blunder, and shows what to play instead. When the reason
+- **Rates every move**, from brilliant to blunder, and shows what to play instead. When the reason
   is clear, such as a fork or an undefended piece, it says that too.
 - **Finds your patterns** across your latest games, such as letting won games slip.
 - **Lets you try other moves.** Drag a piece in any position to see what Stockfish thinks.
@@ -41,6 +41,13 @@ gave away:
 | Inaccuracy | up to 12 |
 | Mistake | up to 22 |
 | Blunder | more than 22 |
+
+Two kinds of moves rise above that:
+
+- **Great** is the only good move: Stockfish's choice where any other move would have been a
+  mistake. Obvious ones, such as taking back a piece, stay Best.
+- **Brilliant** gives up a piece, and is still the best move or within 1.5 points of it. It
+  does not count when the game was as good as won without it.
 
 The hamartia is the last mistake or blunder the loser made while still in the game, meaning
 with a winning chance of at least 40%. Some games have none: the loser slipped away in small

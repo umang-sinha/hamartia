@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { parseGame } from '../lib/game'
 import { analyzePositions, engineCount } from './analyzer'
 import { isAbortError } from './stockfishWorker'
 
@@ -76,6 +77,25 @@ describe('analyzePositions', () => {
   it('limits the work spent on one position', async () => {
     await analyze(1)
     expect(FakeWorker.all[0].sent).toContain('go depth 12 nodes 200000')
+  })
+
+  it('looks for a second-best move only where the best one was played, and briefly at first', async () => {
+    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+    const { fens, moves } = parseGame('1. e4 e5 2. Nf3 *')
+    await analyzePositions(fens, {
+      depth: 12,
+      engines: 1,
+      signal: new AbortController().signal,
+      moves,
+      onPosition: () => {},
+    })
+    // The fake engine always answers e2e4, the first move of this game.
+    const searches = FakeWorker.all[0].sent.filter((command) => command.includes('searchmoves'))
+    expect(fens[0]).toBe(start)
+    expect(searches).toHaveLength(1)
+    expect(searches[0]).toMatch(/^go depth 12 nodes 20000 searchmoves /)
+    expect(searches[0]).toContain('d2d4')
+    expect(searches[0]).not.toContain('e2e4')
   })
 
   it('stops every engine when cancelled', async () => {

@@ -4,6 +4,8 @@ export const CLASSIFICATION_STYLE: Record<
   Classification,
   { label: string; phrase: string; color: string }
 > = {
+  brilliant: { label: 'Brilliant', phrase: 'is brilliant', color: '#a672e8' },
+  great: { label: 'Great', phrase: 'is great', color: '#4f8fe0' },
   best: { label: 'Best', phrase: 'is best', color: '#2fa58a' },
   excellent: { label: 'Excellent', phrase: 'is excellent', color: '#8ed1a0' },
   good: { label: 'Good', phrase: 'is good', color: '#6f9a86' },

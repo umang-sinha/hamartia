@@ -2,6 +2,7 @@ import { Chess, type Color, type Move, type PieceSymbol } from 'chess.js'
 import { MAX_LINE } from '../lib/game'
 import { isError, type ReviewedMove } from './classifier'
 import { NAME, VALUE } from './pieces'
+import { sacrificed } from './sacrifice'
 import type { Score } from './score'
 
 const PIECES: PieceSymbol[] = ['q', 'r', 'b', 'n', 'p']
@@ -15,11 +16,16 @@ const LAST_PLY = 5
 const CONFIRMED = 0.6
 
 /**
- * Says in one sentence why a move was a mistake, based on the engine's own lines. Returns null
- * for good moves, and whenever the reason is not plain to see: no reason beats a wrong one.
+ * Says in one sentence what made a move special or a mistake, based on the engine's own lines.
+ * Returns null for ordinary good moves, and whenever the reason is not plain to see: no reason beats a wrong one.
  */
-export function explainError(review: ReviewedMove): string | null {
+export function explainMove(review: ReviewedMove): string | null {
   const { move, classification, before, after } = review
+  if (classification === 'great') return 'The only good move: any other would have been a mistake.'
+  if (classification === 'brilliant') {
+    const piece = sacrificed(move)
+    return piece && `Gives up a ${NAME[piece]}, and it works.`
+  }
   if (!isError(classification)) return null
   const mover = move.color
 
