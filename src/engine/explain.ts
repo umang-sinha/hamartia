@@ -1,17 +1,9 @@
 import { Chess, type Color, type Move, type PieceSymbol } from 'chess.js'
 import { MAX_LINE } from '../lib/game'
 import { isError, type ReviewedMove } from './classifier'
+import { NAME, VALUE } from './pieces'
 import type { Score } from './score'
 
-const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
-const NAME: Record<PieceSymbol, string> = {
-  p: 'pawn',
-  n: 'knight',
-  b: 'bishop',
-  r: 'rook',
-  q: 'queen',
-  k: 'king',
-}
 const PIECES: PieceSymbol[] = ['q', 'r', 'b', 'n', 'p']
 /** Less than this, in pawns, is not worth naming: other things may matter more. */
 const WORTH_NAMING = 2
