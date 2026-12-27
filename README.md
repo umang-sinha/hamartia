@@ -3,7 +3,8 @@
 <img src="public/favicon.svg" width="96" alt="Logo: a Greek tragedy mask wearing a chess king's cross">
 
 Free chess game review in your browser. Load a game from Chess.com or Lichess, or paste a
-PGN, and Stockfish rates every move on your own device. No account, and nothing is uploaded.
+PGN, and Stockfish rates every move on your own device. No account, and your games are never
+uploaded.
 
 **Try it at [hamartia.umangsinha.in](https://hamartia.umangsinha.in)**
 
@@ -55,6 +56,13 @@ his *Poetics*. Chess games often follow the same plot: a decent position, one ba
 fallen king. This app finds that move.
 
 The logo is a tragedy mask wearing a king's cross.
+
+## Privacy
+
+The live site uses [GoatCounter](https://www.goatcounter.com) to count visits and which
+features get used, such as "a review finished". It sets no cookies, and usernames and games are
+never part of what is counted. [`usage.ts`](src/lib/usage.ts) lists everything that is. Copies
+you run yourself count nothing.
 
 ## Run it yourself
 
