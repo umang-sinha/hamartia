@@ -148,10 +148,10 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
   )
 
   return (
-    <div className="mx-auto flex max-w-[1500px] flex-col gap-4 p-2 max-lg:pb-20 sm:p-4 sm:max-lg:pb-20 lg:h-dvh lg:flex-row lg:justify-center lg:gap-6">
+    <div className="mx-auto flex max-w-[1500px] flex-col gap-4 p-2 max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))] sm:p-4 sm:max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))] lg:h-dvh lg:flex-row lg:justify-center lg:gap-6">
       <section
         aria-label="Board"
-        className="mx-auto w-full max-w-[calc(100dvh-7rem)] min-w-0 max-lg:max-w-[calc(100dvh-11.5rem)] self-start lg:mx-0"
+        className="mx-auto w-full max-w-[calc(100dvh-7rem)] min-w-0 max-lg:max-w-[calc(100dvh-11.5rem-env(safe-area-inset-bottom))] self-start lg:mx-0"
       >
         <div className="pl-8 sm:pl-9">{plate(orientation === 'white' ? 'b' : 'w')}</div>
         <div className="my-1.5 flex gap-2">
