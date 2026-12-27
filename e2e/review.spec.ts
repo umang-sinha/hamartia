@@ -41,6 +41,8 @@ test('opens a shared link at the same move', async ({ page, browser }) => {
 test('explores another move and returns', async ({ page }) => {
   await page.locator('[data-square=g1]').dragTo(page.locator('[data-square=f3]'), { steps: 10 })
   await expect(page.getByTestId('explore')).toContainText('1. Nf3')
+  // The drag library ignores clicks in the first 50 ms after a drop, faster than any person.
+  await page.waitForTimeout(100)
   await page.getByRole('button', { name: 'Return to Game' }).click()
   await expect(page.getByTestId('explore')).toHaveCount(0)
 })
