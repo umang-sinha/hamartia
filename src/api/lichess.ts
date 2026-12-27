@@ -66,7 +66,10 @@ export async function fetchLichessGames(
         .map((line) => JSON.parse(line) as LichessGame),
   )
   if (found.length === 0 && before === undefined) {
-    throw new ApiError(`${username.trim()} has not finished any standard games on Lichess yet.`)
+    throw new ApiError(
+      `${username.trim()} has not finished any standard games on Lichess yet.`,
+      'no-games',
+    )
   }
   return {
     games: found.flatMap(toOnlineGame),

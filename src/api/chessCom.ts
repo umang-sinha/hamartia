@@ -32,7 +32,9 @@ export async function fetchArchives(username: string, signal?: AbortSignal): Pro
     { site: SITE, notFound: `No Chess.com player named "${username.trim()}".`, signal },
     JSON.parse,
   )
-  if (!archives?.length) throw new ApiError(`${username.trim()} has not finished any games yet.`)
+  if (!archives?.length) {
+    throw new ApiError(`${username.trim()} has not finished any games yet.`, 'no-games')
+  }
   return [...archives].reverse()
 }
 
