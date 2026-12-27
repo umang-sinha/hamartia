@@ -23,6 +23,9 @@ export interface ReviewedMove {
   /** The engine's line from the position before the move, in SAN. */
   bestLine: string[]
   bestMove: string | null
+  /** The engine's lines without this move and after it, in UCI. */
+  bestPv: string[]
+  reply: string[]
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
@@ -64,6 +67,8 @@ export function reviewMove(
     after: after.score,
     bestLine: pvToSan(move.before, before.pv),
     bestMove: before.bestMove,
+    bestPv: before.pv,
+    reply: after.pv,
   }
 }
 

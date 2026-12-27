@@ -18,7 +18,8 @@ rook trade, and loses the title to Gukesh.*
 - **Finds your games.** Enter a Chess.com or Lichess username and pick a game, or paste a
   PGN from any site.
 - **Names the move that lost the game**, or tells you when no single move did.
-- **Rates every move**, from best to blunder, and shows what to play instead.
+- **Rates every move**, from best to blunder, and shows what to play instead. When the reason
+  is clear, such as a fork or an undefended piece, it says that too.
 - **Finds your patterns** across your latest games, such as letting won games slip.
 - **Lets you try other moves.** Drag a piece in any position to see what Stockfish thinks.
 - **Shares a review with a link.**

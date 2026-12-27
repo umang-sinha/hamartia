@@ -39,6 +39,8 @@ function played(options: Options = {}): PlayedGame {
       after: cp(score),
       bestLine: [],
       bestMove: null,
+      bestPv: [],
+      reply: [],
     }
   })
   return { game: { result, endReason, startClock: 600 } as Game, side, reviewed }

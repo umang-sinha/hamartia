@@ -7,6 +7,7 @@ test('finds the move that lost the game', async ({ page }) => {
   await expect(page.getByTestId('hamartia')).toContainText('Hamartia: 3... Nf6')
   await page.getByTestId('hamartia').click()
   await expect(page.getByTestId('feedback')).toContainText('Nf6 is a blunder')
+  await expect(page.getByTestId('reason')).toHaveText('Allows checkmate: Qxf7#.')
   await expect(page.getByTestId('move-badge').getByRole('img', { name: 'Blunder' })).toBeVisible()
   await page.getByRole('button', { name: /Last move/ }).click()
   await expect(page.getByTestId('king-badge')).toBeVisible()
