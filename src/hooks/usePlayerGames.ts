@@ -4,6 +4,7 @@ import { ApiError } from '../api/http'
 import { fetchLichessGames } from '../api/lichess'
 import type { OnlineGame } from '../api/onlineGame'
 import type { Site } from '../lib/route'
+import { count } from '../lib/usage'
 
 interface PlayerGames {
   /** Whose games these are, in lower case; null before the first successful search. */
@@ -38,10 +39,12 @@ export function usePlayerGames(site: Site) {
       await task(controller.signal)
     } catch (e) {
       if (controller.signal.aborted) return
-      setError(e instanceof ApiError ? e.message : 'Something went wrong loading games.')
+      const known = e instanceof ApiError ? e : null
+      count(`search-failed/${site}/${known?.reason ?? 'other'}`)
+      setError(known?.message ?? 'Something went wrong loading games.')
     }
     if (!controller.signal.aborted) setLoading(false)
-  }, [])
+  }, [site])
 
   useEffect(
     () => () => {
@@ -61,11 +64,13 @@ export function usePlayerGames(site: Site) {
         const page = await fetchLichessGames(username, { signal })
         if (signal.aborted) return
         setState({ ...EMPTY, name, ...page })
+        count(`search/${site}`)
         onFound?.(name)
       } else {
         const months = await fetchArchives(username, signal)
         if (signal.aborted) return
         setState({ ...EMPTY, name, months, month: months[0] })
+        count(`search/${site}`)
         onFound?.(name)
         await loadMonth(months[0], signal)
       }

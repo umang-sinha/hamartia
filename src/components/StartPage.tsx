@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { Route, Site } from '../lib/route'
+import { count } from '../lib/usage'
 import { About } from './About'
 import { Brand } from './Brand'
 import { Credits } from './Credits'
@@ -100,7 +101,9 @@ function PgnImport({ depthPicker, onOpen }: { depthPicker: ReactNode; onOpen: Op
       className="flex min-h-0 flex-1 flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        setError(onOpen(pgn, 'white'))
+        const problem = onOpen(pgn, 'white')
+        count(problem === null ? 'open-game/pgn' : 'pgn-failed')
+        setError(problem)
       }}
     >
       <textarea

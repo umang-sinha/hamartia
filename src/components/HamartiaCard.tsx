@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import type { Hamartia } from '../engine/hamartia'
 import type { EndReason } from '../lib/ending'
 import { numberLine, type Game } from '../lib/game'
+import { count } from '../lib/usage'
 
 const LEFT_BY: Partial<Record<EndReason, string>> = {
   resignation: 'resigned',
@@ -64,7 +65,10 @@ export function HamartiaCard({ game, hamartia, onSelect }: Props) {
     <button
       className={`${style} transition-colors hover:bg-[#c4532b]/30`}
       data-testid="hamartia"
-      onClick={() => onSelect(hamartia.ply)}
+      onClick={() => {
+        count('hamartia-opened')
+        onSelect(hamartia.ply)
+      }}
     >
       {content}
       <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />

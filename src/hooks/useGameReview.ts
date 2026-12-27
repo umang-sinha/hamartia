@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { analyzePositions, engineCount } from '../engine/analyzer'
 import { reviewMove, type ReviewedMove } from '../engine/classifier'
+import { findHamartia } from '../engine/hamartia'
 import { isAbortError, type EngineEvaluation } from '../engine/stockfishWorker'
 import type { Game } from '../lib/game'
 import { loadReview, saveReview } from '../lib/savedReviews'
+import { count, countHamartia, device, reviewTime } from '../lib/usage'
 
 interface ReviewState {
   /** The text that stands for the game in its link. */
@@ -24,6 +26,9 @@ const EMPTY: ReviewState = {
   status: 'idle',
 }
 
+const reviewAll = (game: Game, evaluations: EngineEvaluation[]) =>
+  game.moves.map((move, i) => reviewMove(move, evaluations[i], evaluations[i + 1]))
+
 /** Owns the loaded game and its full-game engine analysis. */
 export function useGameReview(onError: (message: string) => void) {
   const [state, setState] = useState<ReviewState>(EMPTY)
@@ -41,6 +46,9 @@ export function useGameReview(onError: (message: string) => void) {
       const controller = new AbortController()
       running.current = controller
       setState({ id, game, evaluations: [], reviewed: [], status: 'analyzing' })
+      count(`review-started/${device()}`)
+      count(`review-depth/${depth}`)
+      const start = performance.now()
 
       let previous: EngineEvaluation | null = null
       try {
@@ -61,9 +69,13 @@ export function useGameReview(onError: (message: string) => void) {
         })
         saveReview(id, depth, evaluations)
         setState((s) => ({ ...s, status: 'done' }))
+        count(`review-finished/${device()}`)
+        count(reviewTime(performance.now() - start, device()))
+        countHamartia(findHamartia(game, reviewAll(game, evaluations)))
       } catch (error) {
         if (isAbortError(error)) return
         setState((s) => ({ ...s, status: 'idle' }))
+        count(`review-failed/${device()}`)
         onError(error instanceof Error ? error.message : 'The analysis failed.')
       }
     },
@@ -80,7 +92,7 @@ export function useGameReview(onError: (message: string) => void) {
         id,
         game,
         evaluations: saved,
-        reviewed: game.moves.map((move, i) => reviewMove(move, saved[i], saved[i + 1])),
+        reviewed: reviewAll(game, saved),
         status: 'done',
       })
     },

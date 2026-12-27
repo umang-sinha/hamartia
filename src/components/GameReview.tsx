@@ -8,6 +8,7 @@ import { findLoss } from '../lib/ending'
 import type { Game } from '../lib/game'
 import { getMaterial } from '../lib/material'
 import { formatRoute, type Route } from '../lib/route'
+import { count } from '../lib/usage'
 import { Brand } from './Brand'
 import { Controls } from './Controls'
 import { EvalBar } from './EvalBar'
@@ -124,6 +125,7 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
       // Promotions always become a queen; `promotion` is ignored for other moves.
       const move = chess.move({ from, to, promotion: 'q' })
       setExplored((moves) => [...moves, { san: move.san, from, to, fen: move.after }])
+      count('try-move')
       return true
     } catch {
       return false

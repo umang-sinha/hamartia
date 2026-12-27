@@ -1,5 +1,6 @@
 import { Check, Link } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { count } from '../lib/usage'
 
 interface Props {
   /** The address to copy. */
@@ -20,6 +21,7 @@ export function ShareButton({ link, onError }: Props) {
     try {
       await navigator.clipboard.writeText(link())
       setCopied(true)
+      count('share')
     } catch {
       onError('The link could not be copied. Copy it from the address bar instead.')
     }

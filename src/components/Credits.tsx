@@ -12,7 +12,11 @@ export function Credits() {
       <a className={link} href="https://github.com/nmrugg/stockfish.js">
         Stockfish
       </a>
-      , on your own device. Not affiliated with Chess.com or Lichess.
+      , on your own device. Visits and features used are{' '}
+      <a className={link} href="https://github.com/umang-sinha/hamartia#privacy">
+        counted
+      </a>{' '}
+      without cookies, names or games. Not affiliated with Chess.com or Lichess.
     </footer>
   )
 }

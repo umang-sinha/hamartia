@@ -7,6 +7,7 @@ import { usePlayerGames } from '../hooks/usePlayerGames'
 import { goBack, navigate } from '../hooks/useRoute'
 import { rememberPlayer } from '../lib/lastPlayer'
 import type { Route, Site } from '../lib/route'
+import { count } from '../lib/usage'
 import { GameList } from './GameList'
 import { InlineError } from './InlineError'
 import { PatternsReport } from './PatternsReport'
@@ -70,8 +71,10 @@ export function PlayerSearch({ site, route, depthPicker, onOpen, onPastePgn }: P
     })
   }
 
-  const openGame = (game: OnlineGame) =>
+  function openGame(game: OnlineGame) {
+    count(`open-game/${site}`)
     setError(onOpen(game.pgn, sideOf(game, wanted ?? '') === 'b' ? 'black' : 'white'))
+  }
 
   return (
     <>
@@ -105,9 +108,10 @@ export function PlayerSearch({ site, route, depthPicker, onOpen, onPastePgn }: P
             if (!report.patterns) leaveReport()
           }}
           onBack={leaveReport}
-          onOpen={({ pgn, side }, ply) =>
+          onOpen={({ pgn, side }, ply) => {
+            count('open-game/patterns')
             setError(onOpen(pgn, side === 'b' ? 'black' : 'white', ply))
-          }
+          }}
         />
       ) : (
         <>

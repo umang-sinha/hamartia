@@ -14,6 +14,7 @@ import {
 import { isAbortError } from '../engine/stockfishWorker'
 import { parseGame, PgnError } from '../lib/game'
 import type { Site } from '../lib/route'
+import { count as countUsage } from '../lib/usage'
 
 export const BATCH = 20
 
@@ -72,6 +73,7 @@ export function usePatterns(
     running.current = controller
     const { signal } = controller
     setState((s) => ({ ...s, progress: 0 }))
+    countUsage('patterns-started')
     try {
       const fetchRecent = site === 'lichess' ? fetchRecentLichessGames : fetchRecentGames
       const recent = await fetchRecent(username, count, signal)
@@ -100,6 +102,7 @@ export function usePatterns(
           hasMore: recent.length === count,
         },
       })
+      countUsage('patterns-finished')
     } catch (error) {
       if (signal.aborted || isAbortError(error)) return
       setState((s) => ({ ...s, progress: null }))
