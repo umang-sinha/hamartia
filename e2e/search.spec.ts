@@ -26,7 +26,7 @@ test('keeps the patterns button in place in a month without games', async ({ pag
 test('says why a game just played may be missing', async ({ page }) => {
   await page.goto('/#/chess.com/ann')
   const hint = page.getByText('Just played?')
-  await expect(hint).toBeVisible()
+  await expect(hint).toContainText('Chess.com shares new games with a delay')
   await page.getByLabel('Month').selectOption({ label: 'October 2023' })
   await expect(page.getByText('No standard games in October 2023')).toBeVisible()
   await expect(hint).toHaveCount(0) // An old month is complete.

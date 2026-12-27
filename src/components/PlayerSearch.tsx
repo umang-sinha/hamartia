@@ -153,7 +153,7 @@ export function PlayerSearch({ site, route, depthPicker, onOpen, onPastePgn }: P
           {/* Chess.com updates its public list of games only now and then. */}
           {found && games && site === 'chess.com' && list.month === months[0] && (
             <p className="text-center text-xs text-balance text-muted">
-              Just played? New games can take a while to appear.{' '}
+              Just played? Chess.com shares new games with a delay.{' '}
               <button
                 className="underline underline-offset-2 transition-colors hover:text-ink"
                 onClick={onPastePgn}
