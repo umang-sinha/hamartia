@@ -31,6 +31,7 @@ export type UsageEvent =
   | 'try-move'
   | 'share'
   | 'sounds-off'
+  | 'opened-as-app'
 
 /** GoatCounter drops what exceeds four requests a second, and some arrive bunched together. */
 const GAP_MS = 500

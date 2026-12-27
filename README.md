@@ -23,6 +23,7 @@ rook trade, and loses the title to Gukesh.*
 - **Finds your patterns** across your latest games, such as letting won games slip.
 - **Lets you try other moves.** Drag a piece in any position to see what Stockfish thinks.
 - **Shares a review with a link.**
+- **Installs like an app** on a phone or computer, and reviews pasted games offline.
 
 Only standard chess is supported, not variants such as Chess960.
 
