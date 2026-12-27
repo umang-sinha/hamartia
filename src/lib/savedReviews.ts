@@ -1,4 +1,4 @@
-import { DEFAULT_DEPTH, DEPTHS } from '../engine/analyzer'
+import { DEFAULT_DEPTH, DEPTHS, PHONE_DEPTH } from '../engine/analyzer'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
 import { MAX_LINE } from './game'
 
@@ -40,11 +40,13 @@ export function saveDepth(depth: number): void {
   }
 }
 
-export function loadDepth(): number {
+/** The depth last chosen in this tab, or else one that suits the device. */
+export function loadDepth(isPhone: boolean): number {
+  const fallback = isPhone ? PHONE_DEPTH : DEFAULT_DEPTH
   try {
     const saved = sessionStorage.getItem('depth')
-    return DEPTHS.find(({ depth }) => `${depth}` === saved)?.depth ?? DEFAULT_DEPTH
+    return DEPTHS.find(({ depth }) => `${depth}` === saved)?.depth ?? fallback
   } catch {
-    return DEFAULT_DEPTH
+    return fallback
   }
 }

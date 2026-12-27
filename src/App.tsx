@@ -17,7 +17,7 @@ export default function App() {
     useGameReview(setToast)
 
   // These settings outlive a single review.
-  const [depth, setDepth] = useState(loadDepth)
+  const [depth, setDepth] = useState(() => loadDepth(matchMedia('(pointer: coarse)').matches))
   const [showArrow, setShowArrow] = useState(true)
 
   /** What the start page shows, also while a review covers it. */

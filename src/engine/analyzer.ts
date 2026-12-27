@@ -15,6 +15,8 @@ export const DEPTHS = [
 ] as const
 
 export const DEFAULT_DEPTH = 15
+/** Phones are several times slower than computers. */
+export const PHONE_DEPTH = 12
 
 /** Scores finished positions directly: the engine has no move to search there. */
 export function terminalEvaluation(fen: string): EngineEvaluation | null {
