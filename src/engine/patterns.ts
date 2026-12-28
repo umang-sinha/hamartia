@@ -1,6 +1,6 @@
 import type { Game } from '../lib/game'
 import { isSerious, summarize, type ReviewedMove } from './classifier'
-import { findHamartia } from './hamartia'
+import { findHamartia, WINNING } from './hamartia'
 import { winProbability, type Score } from './score'
 
 export interface PlayedGame {
@@ -41,8 +41,6 @@ export interface Overview {
 const MAX_FINDINGS = 3
 const MAX_MOMENTS = 5
 
-/** From this winning chance (0-100) on, a game counts as won. */
-const WINNING = 80
 /** Below this share of the starting time a player is short of time. */
 const LOW_TIME = 0.2
 
@@ -88,9 +86,10 @@ export function summarizeGames(games: PlayedGame[]): Overview {
       rate('Late', isLate),
     ],
     losses: games
-      .flatMap(({ game, side, reviewed }, index) => {
-        const hamartia = findHamartia(game, reviewed)
-        if (hamartia?.loser !== side) return []
+      .flatMap((played, index) => {
+        const hamartia = findLoss(played)
+        if (!hamartia) return []
+        const { reviewed } = played
         return [{ game: index, ply: hamartia.kind === 'unlost' ? reviewed.length : hamartia.ply }]
       })
       .slice(0, MAX_MOMENTS),
@@ -135,6 +134,10 @@ export function findPatterns(games: PlayedGame[]): Finding[] {
     .slice(0, MAX_FINDINGS)
 }
 
+/** Why the player lost the game; null if they did not. */
+const findLoss = ({ game, side, reviewed }: PlayedGame) =>
+  game.result === (side === 'w' ? '0-1' : '1-0') ? findHamartia(game, reviewed) : null
+
 function ownMoves({ game, side, reviewed }: PlayedGame, index: number): OwnMove[] {
   return reviewed.flatMap((review, i) => {
     const { color, clockLeft } = review.move
@@ -145,9 +148,9 @@ function ownMoves({ game, side, reviewed }: PlayedGame, index: number): OwnMove[
 }
 
 function findInLosses(games: PlayedGame[]): (Finding | null)[] {
-  const losses = games.flatMap(({ game, side, reviewed }, index) => {
-    const hamartia = findHamartia(game, reviewed)
-    return hamartia?.loser === side ? [{ index, game, side, reviewed, hamartia }] : []
+  const losses = games.flatMap((played, index) => {
+    const hamartia = findLoss(played)
+    return hamartia ? [{ index, ...played, hamartia }] : []
   })
   const habit = (
     moments: Moment[],

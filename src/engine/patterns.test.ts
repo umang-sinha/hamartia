@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EndReason } from '../lib/ending'
 import type { Game, GameMove } from '../lib/game'
 import type { ReviewedMove } from './classifier'
+import { findHamartia } from './hamartia'
 import { findPatterns, summarizeGames, type PlayedGame } from './patterns'
 import type { Score } from './score'
 
@@ -149,6 +150,12 @@ describe('summarizeGames', () => {
     const { colors, stages } = summarizeGames(repeat(1, { side: 'w', moves: 12 }))
     expect([...colors, ...stages].every((s) => s.rate === null)).toBe(true)
     expect(summarizeGames([]).accuracy).toBeNull()
+  })
+
+  it('does not count a win thrown away for a draw as a loss', () => {
+    const drawn = played({ scores: [0, 0, 500, 500, 0, 0], blunders: [3] })
+    expect(findHamartia(drawn.game, drawn.reviewed)).toMatchObject({ player: 'w', ply: 5 })
+    expect(summarizeGames([drawn]).losses).toEqual([])
   })
 
   it('points at the turning point of the latest losses only', () => {

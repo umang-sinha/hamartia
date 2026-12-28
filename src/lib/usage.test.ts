@@ -59,9 +59,9 @@ describe('usage counts', () => {
 
   it('counts what a review said about the loss', async () => {
     const { countHamartia } = await load()
-    countHamartia({ kind: 'move', loser: 'w', ply: 1, before: 50, after: 10 })
-    countHamartia({ kind: 'slide', loser: 'w', ply: 1, before: 50 })
-    countHamartia({ kind: 'unlost', loser: 'w', chance: 50 })
+    countHamartia({ kind: 'move', player: 'w', ply: 1, before: 50, after: 10 })
+    countHamartia({ kind: 'slide', player: 'w', ply: 1, before: 50 })
+    countHamartia({ kind: 'unlost', player: 'w', chance: 50 })
     countHamartia(null)
     expect(sent().map((query) => query.get('p'))).toEqual([
       'hamartia/found',

@@ -13,7 +13,7 @@ const LEFT_BY: Partial<Record<EndReason, string>> = {
 const percent = (chance: number) => `${Math.round(chance)}%`
 
 function describe({ white, black, moves, endReason }: Game, hamartia: Hamartia) {
-  const { name } = hamartia.loser === 'w' ? white : black
+  const { name } = hamartia.player === 'w' ? white : black
   if (hamartia.kind === 'unlost') {
     const how = (endReason && LEFT_BY[endReason]) ?? 'lost'
     return {
@@ -41,7 +41,7 @@ interface Props {
   onSelect: (ply: number) => void
 }
 
-/** Says which move lost the game, and opens it. */
+/** Says which move lost the game or threw away a win, and opens it. */
 export function HamartiaCard({ game, hamartia, onSelect }: Props) {
   const { title, detail } = describe(game, hamartia)
   const style = 'flex w-full items-center gap-3 rounded-lg bg-[#c4532b]/20 px-3 py-2 text-left'

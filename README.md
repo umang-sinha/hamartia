@@ -51,7 +51,8 @@ Two kinds of moves rise above that:
 
 The hamartia is the last mistake or blunder the loser made while still in the game, meaning
 with a winning chance of at least 40%. Some games have none: the loser slipped away in small
-steps, or ran out of time in a good position.
+steps, or ran out of time in a good position. In a draw, it is the last mistake or blunder
+that threw away a winning position, meaning a chance of at least 80%.
 
 Winning chance and move accuracy use the
 [formulas Lichess publishes](https://lichess.org/page/accuracy). A player's accuracy is
