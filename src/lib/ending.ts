@@ -73,16 +73,21 @@ export function describeEnding({ result, endReason, white, black }: Game): strin
   return `${outcome} ${endReason === 'timeout' ? 'on time' : `by ${endReason}`}`
 }
 
-export interface Loss {
-  /** Where the losing king stood at the end. */
+/** A mark on a king at the end of a game. */
+export interface KingMark {
   square: string
-  reason: EndReason
+  /** Why this side lost, or `draw`. */
+  sign: EndReason | 'draw'
 }
 
-/** Who lost and why, or null when nobody lost or the reason is unknown. */
-export function findLoss({ result, endReason, fens }: Game): Loss | null {
+/** Marks the losing king, or both after a draw. Empty when it is unknown how the game ended. */
+export function markKings({ result, endReason, fens }: Game): KingMark[] {
+  const final = new Chess(fens[fens.length - 1])
+  const mark = (color: 'w' | 'b', sign: KingMark['sign']): KingMark => ({
+    square: final.findPiece({ type: 'k', color })[0],
+    sign,
+  })
+  if (result === '1/2-1/2') return [mark('w', 'draw'), mark('b', 'draw')]
   const loser = result === '1-0' ? 'b' : result === '0-1' ? 'w' : null
-  if (!loser || !endReason) return null
-  const [square] = new Chess(fens[fens.length - 1]).findPiece({ type: 'k', color: loser })
-  return { square, reason: endReason }
+  return loser && endReason ? [mark(loser, endReason)] : []
 }

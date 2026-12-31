@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import { Chessboard, defaultArrowOptions } from 'react-chessboard'
 import type { Classification } from '../engine/classifier'
-import type { Loss } from '../lib/ending'
+import type { KingMark } from '../lib/ending'
 import { ClassificationIcon } from './ClassificationIcon'
-import { LossBadge } from './LossBadge'
+import { KingBadge } from './KingBadge'
 import { pieces } from './pieces'
 import { SquareBadge } from './SquareBadge'
 
@@ -17,8 +17,8 @@ interface Props {
   orientation: 'white' | 'black'
   lastMove: { from: string; to: string } | null
   badge: Classification | null
-  /** Marks the losing king; null while the game is still going at this position. */
-  loss: Loss | null
+  /** How the game ended for each king; empty while it is still going at this position. */
+  kingMarks: KingMark[]
   /** Recommended move in UCI notation. */
   bestMove: string | null
   /** Returns whether the move was legal. */
@@ -26,7 +26,7 @@ interface Props {
 }
 
 export function ReviewBoard(props: Props) {
-  const { fen, orientation, lastMove, badge, loss, bestMove, onMove } = props
+  const { fen, orientation, lastMove, badge, kingMarks, bestMove, onMove } = props
   const turn = fen.split(' ')[1]
   return (
     <div className="relative min-w-0 flex-1" data-testid="board" data-fen={fen}>
@@ -63,14 +63,15 @@ export function ReviewBoard(props: Props) {
           />
         </SquareBadge>
       )}
-      {loss && (
-        <LossBadge
-          loss={loss}
+      {kingMarks.map((mark) => (
+        <KingBadge
+          key={mark.square}
+          mark={mark}
           orientation={orientation}
-          // The move badge has the right corner when the loser's last move was with the king.
-          corner={loss.square === lastMove?.to ? 'left' : 'right'}
+          // The move badge has the right corner when the last move was with this king.
+          corner={mark.square === lastMove?.to ? 'left' : 'right'}
         />
-      )}
+      ))}
     </div>
   )
 }

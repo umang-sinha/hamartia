@@ -5,7 +5,7 @@ import { isError, type ReviewedMove } from '../engine/classifier'
 import type { EngineEvaluation } from '../engine/stockfishWorker'
 import { useLiveEval } from '../hooks/useLiveEval'
 import { useMoveSounds } from '../hooks/useMoveSounds'
-import { findLoss } from '../lib/ending'
+import { markKings } from '../lib/ending'
 import type { Game } from '../lib/game'
 import { getMaterial } from '../lib/material'
 import { formatRoute, type Route } from '../lib/route'
@@ -138,7 +138,7 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
   }
 
   const material = useMemo(() => getMaterial(fen), [fen])
-  const loss = useMemo(() => findLoss(game), [game])
+  const kingMarks = useMemo(() => markKings(game), [game])
   const review = reviewed[ply - 1] ?? null
   const bestMove =
     !exploring && showArrow && review && isError(review.classification) ? review.bestMove : null
@@ -161,7 +161,7 @@ export function GameReview({ game, evaluations, reviewed, showArrow, ...props }:
             orientation={orientation}
             lastMove={shownMove ?? null}
             badge={exploring ? null : (review?.classification ?? null)}
-            loss={!exploring && ply === lastPly ? loss : null}
+            kingMarks={!exploring && ply === lastPly ? kingMarks : []}
             bestMove={bestMove}
             onMove={tryMove}
           />

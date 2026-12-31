@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { endReason, type ChessComGame } from '../api/chessCom'
-import { describeEnding, findLoss } from './ending'
+import { describeEnding, markKings } from './ending'
 import { parseGame } from './game'
 
 /** Describes a game between Ann (White) and Bo (Black). */
@@ -79,27 +79,35 @@ describe('describeEnding', () => {
   })
 })
 
-describe('findLoss', () => {
-  const loss = (result: string, termination: string, moves = '1. e4 e5') =>
-    findLoss(parseGame(`[Result "${result}"]\n[Termination "${termination}"]\n\n${moves} ${result}`))
+describe('markKings', () => {
+  const marks = (result: string, termination: string, moves = '1. e4 e5') =>
+    markKings(parseGame(`[Result "${result}"]\n[Termination "${termination}"]\n\n${moves} ${result}`))
 
   it('marks the king of the side that lost', () => {
-    expect(loss('1-0', 'Ann won by resignation')).toEqual({ square: 'e8', reason: 'resignation' })
-    expect(loss('0-1', 'Bo won on time')).toEqual({ square: 'e1', reason: 'timeout' })
-    expect(loss('0-1', 'Bo won - game abandoned')).toEqual({ square: 'e1', reason: 'abandonment' })
+    expect(marks('1-0', 'Ann won by resignation')).toEqual([{ square: 'e8', sign: 'resignation' }])
+    expect(marks('0-1', 'Bo won on time')).toEqual([{ square: 'e1', sign: 'timeout' }])
+    expect(marks('0-1', 'Bo won - game abandoned')).toEqual([{ square: 'e1', sign: 'abandonment' }])
   })
 
   it('finds the king where it stood at the end', () => {
     const moves = '1. e4 e5 2. Nf3 Nf6 3. Bc4 Bc5 4. O-O Ke7'
-    expect(loss('0-1', 'Bo won by resignation', moves)?.square).toBe('g1')
-    expect(loss('1-0', 'Ann won by resignation', moves)?.square).toBe('e7')
+    expect(marks('0-1', 'Bo won by resignation', moves)).toMatchObject([{ square: 'g1' }])
+    expect(marks('1-0', 'Ann won by resignation', moves)).toMatchObject([{ square: 'e7' }])
   })
 
-  it('returns null when nobody lost or the reason is unknown', () => {
-    expect(loss('1/2-1/2', 'Game drawn by agreement')).toBeNull()
-    expect(loss('1/2-1/2', 'Time forfeit')).toBeNull()
-    expect(loss('*', 'Unterminated')).toBeNull()
-    expect(loss('1-0', '?')).toBeNull()
+  it('marks both kings after a draw, whatever the reason', () => {
+    const both = [
+      { square: 'e1', sign: 'draw' },
+      { square: 'e8', sign: 'draw' },
+    ]
+    expect(marks('1/2-1/2', 'Game drawn by agreement')).toEqual(both)
+    expect(marks('1/2-1/2', 'Time forfeit')).toEqual(both)
+    expect(marks('1/2-1/2', '?')).toEqual(both)
+  })
+
+  it('marks nothing in an unfinished game or when the reason is unknown', () => {
+    expect(marks('*', 'Unterminated')).toEqual([])
+    expect(marks('1-0', '?')).toEqual([])
   })
 })
 
